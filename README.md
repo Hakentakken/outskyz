@@ -124,6 +124,12 @@ public/
 
 Production: https://outskyz.pokegamere.workers.dev
 
+Cloudflare Workers Builds is configured for the `main` branch of
+`Hakentakken/outskyz`, with `npm run build:cloudflare` as the build command and
+`npm run deploy:cloudflare` as the deploy command. The two public Supabase
+variables are configured in its build environment. Preview builds are disabled
+to conserve the account's free build allowance. Local deployment commands:
+
 The Next.js server runs on Cloudflare Workers through OpenNext. Supabase remains
 in the existing project; its database, Auth, policies, and Storage are unchanged.
 GitHub stores the source. GitHub Pages cannot run this application's server routes.
@@ -160,6 +166,12 @@ Supabase Auth's Site URL to the production origin and allow these exact redirect
   and 10 ms CPU/request. Static-asset requests are free and unlimited. Page/RSC/API/video
   requests still count as Worker requests; this is not unlimited dynamic hosting.
 - Supabase has its own free limits. Cloudflare hosting does not increase them.
+
+Migration validation: production build and TypeScript passed; 52 integration
+checks passed against the deployed Worker (public pages, RSC navigation, auth
+guards, static images, video ranges, and 404s). Supabase Auth and database reads
+were reachable. Desktop and compact layouts were checked in the browser.
+Authenticated admin writes and payment transactions were not exercised.
 
 See [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)
 and [limits](https://developers.cloudflare.com/workers/platform/limits/).
