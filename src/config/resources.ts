@@ -1,4 +1,4 @@
-import { getDocumentaryUrl, DOCUMENTARY_FILE_IDS } from "@/config/gdrive";
+import documentary from "@/config/documentary.json";
 
 /**
  * Central registry for all static resource paths.
@@ -20,7 +20,7 @@ export const resources = {
     formationFlight: "/resources/bg/8db19c1469eda24bcb240680b473ae7e.jpg",
     horizonFlight: "/resources/bg/de896c03e524678037e5c99974e46d51.jpg",
   },
-  documentary: DOCUMENTARY_FILE_IDS.map(getDocumentaryUrl),
+  documentary: documentary.map((clip) => clip.src),
 } as const;
 
 export type ResourceKey = keyof typeof resources;

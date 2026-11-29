@@ -4,43 +4,10 @@ import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { resources } from "@/config/resources";
 
 /**
- * Home hero documentary reel — the ORIGINAL six OUTSKYZ clips played as one
- * continuous documentary.
- *
- * HISTORY / WHY THIS EXISTS
- * --------------------------
- * The documentary was deliberately split into six files (they total ~279 MB,
- * which GitHub cannot host), so the originals live on Google Drive and are
- * streamed same-origin through `/api/drive/:id` — see `src/config/gdrive.ts`
- * for the file IDs and their original order. This component plays them
- * back-to-back through a single <video> element (one clip in the DOM at a
- * time), so the visitor experiences ONE reel with no visible gaps.
- *
- * The original `DocumentaryReel` was removed during the Phase 3 performance
- * pass; this restores the complete sequence with the poster-first safeguards
- * that pass introduced:
- *
- *  1. The poster layer renders unconditionally — the hero can never be blank
- *     and the poster is still the LCP surface.
- *  2. Autoplay is skipped only for visitors for whom the video is not worth
- *     its bytes (reduced motion, data saver, 2G/3G, viewport < 768px).
- *     Everyone else gets a play button, so the documentary stays one tap
- *     away on mobile.
- *  3. Clips advance on `ended` (the original behaviour) and are ALSO skipped
- *     if the Drive proxy never delivers data (watchdog) or the clip errors —
- *     one stalled clip can never freeze the reel.
- *  4. If every Drive clip has failed once, we fall back to the locally
- *     hosted clip so the hero always shows motion.
- *  5. Only the NEXT clip is preloaded, never the whole 279 MB reel.
- *
- * PHASE B (cinematic overhaul) — PRESENTATION ONLY
- * ------------------------------------------------
- * Everything below marked PRESENTATION is chrome around the untouched
- * playback engine above it: the crossfade, chapter rail, film grain and the
- * play-button relief are pure CSS driven by the same `activeClip` /
- * `running` state. The clip order, the single-<video> contract, the
- * watchdog, the fallback chain and the prefetch of exactly one next clip
- * are unchanged.
+ * Plays all six documentary chapters in order from Cloudflare static assets.
+ * Full-length, web-optimized copies preserve the original footage and audio.
+ * Poster-first rendering, reduced-motion/data-saver support, one-clip preloading,
+ * and the local fallback keep the hero usable on slower connections.
  */
 export function DocumentaryReel() {
   const clips = resources.documentary;
@@ -49,7 +16,7 @@ export function DocumentaryReel() {
   const [activeClip, setActiveClip] = useState(0);
   /** True once the visitor (or an eligible auto-start) begins the reel. */
   const [running, setRunning] = useState(false);
-  /** True after every Drive clip has errored at least once. */
+  /** True after every documentary clip has errored at least once. */
   const [usingFallback, setUsingFallback] = useState(false);
   /** True when even the local fallback clip failed to play. */
   const [fallbackFailed, setFallbackFailed] = useState(false);
@@ -63,7 +30,7 @@ export function DocumentaryReel() {
 
   /** Clips that already errored, so we know when to switch to the fallback. */
   const failedClipsRef = useRef<Set<number>>(new Set());
-  /** Watchdog for a clip whose bytes never arrive through the Drive proxy. */
+  /** Watchdog for a clip whose bytes never arrive from the CDN. */
   const watchdogRef = useRef<number | null>(null);
 
   const source = usingFallback ? localFallback : clips[activeClip];
@@ -101,7 +68,7 @@ export function DocumentaryReel() {
     return () => window.clearTimeout(id);
   }, []);
 
-  // Watchdog: a Drive round-trip can stall (browsers abort media requests
+  // Watchdog: a media request can stall (browsers abort media requests
   // after ~15 s of no data). If the active clip has not delivered any bytes
   // within 25 s, skip to the next one instead of holding a frozen frame.
   useEffect(() => {
@@ -150,7 +117,7 @@ export function DocumentaryReel() {
     }
     failedClipsRef.current.add(activeClip);
     if (failedClipsRef.current.size >= clips.length) {
-      // Every Drive clip failed at once (proxy outage) — never cycle the
+      // Every documentary clip failed to load — never cycle the
       // poster through six timeouts; switch to the local clip for motion.
       clearWatchdog();
       setUsingFallback(true);
@@ -206,7 +173,7 @@ export function DocumentaryReel() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_45%,transparent_55%,rgba(2,10,20,0.55)_100%)]" />
         <div className="reel-grain absolute inset-0 opacity-[0.07]" />
 
-        {/* Preload ONLY the next Drive clip while the current one plays, so
+        {/* Preload ONLY the next documentary clip while the current one plays, so
             the hand-off between clips has no buffering gap. Kept offscreen so
             the browser still fetches its byte ranges. */}
         {running && !usingFallback && !fallbackFailed ? (

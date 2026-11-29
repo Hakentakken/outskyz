@@ -91,10 +91,11 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Run on every route except static assets and image files — those never
-     * need a refreshed session and skipping them saves work per request.
-     */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|mp4|webm|woff2)$).*)",
+    // Public pages do not depend on authentication. The browser auth client
+    // refreshes its session there, and API routes validate their own tokens.
+    "/admin/:path*",
+    "/cart/:path*",
+    "/orders/:path*",
+    "/checkout/:path*",
   ],
 };

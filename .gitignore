@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -46,3 +47,11 @@ next-env.d.ts
 # local dev server logs (never commit — they can capture .env values)
 devserver.log
 devserver_err.log
+
+# Cloudflare build output and local migration inputs
+/.open-next/
+/.wrangler/
+/.migration/
+.dev.vars*
+/public/_optimized/
+/src/generated/
