@@ -7,13 +7,19 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "workers_dev": true,
   "preview_urls": true,
+  "routes": [
+    { "pattern": "outskyz.com", "custom_domain": true },
+    { "pattern": "www.outskyz.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
     "run_worker_first": ["/resources/*.mp4"]
   },
   "observability": { "enabled": false },
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://outskyz.pokegamere.workers.dev"
+    "NEXT_PUBLIC_SITE_URL": "https://outskyz.com"
   }
 }

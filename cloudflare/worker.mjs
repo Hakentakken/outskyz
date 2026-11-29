@@ -66,7 +66,13 @@ async function serveVideo(request, env) {
 
 const worker = {
   fetch(request, env, ctx) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    if (url.hostname === "www.outskyz.com") {
+      url.hostname = "outskyz.com";
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 308);
+    }
+    const path = url.pathname;
     if (path.startsWith("/resources/") && path.endsWith(".mp4") &&
         (request.method === "GET" || request.method === "HEAD")) {
       return serveVideo(request, env);

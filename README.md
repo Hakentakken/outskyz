@@ -48,7 +48,7 @@ Fill in the required values in `.env.local`:
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Existing Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Public publishable key (legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` also supported) |
-| `NEXT_PUBLIC_SITE_URL` | Yes | Production origin; defaults to the Cloudflare address |
+| `NEXT_PUBLIC_SITE_URL` | Yes | Production origin; defaults to `https://outskyz.com` |
 | `SUPABASE_SERVICE_ROLE_KEY` | Cart/payment APIs | Server-only privileged key; never put in public variables |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Online payments | Public checkout key |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Online payments | Server payment credentials |
@@ -122,7 +122,15 @@ public/
 
 ## Deployment
 
-Production: https://outskyz.pokegamere.workers.dev
+Production: https://outskyz.com (`www.outskyz.com` redirects to this address).
+The fallback Worker address is https://outskyz.pokegamere.workers.dev.
+
+The domain remains registered with Namecheap. Its nameservers are
+`kristina.ns.cloudflare.com` and `nicolas.ns.cloudflare.com`, using Cloudflare's
+Free DNS plan. Existing mail and verification records are preserved. Both web
+hostnames are Worker custom domains declared in `wrangler.jsonc`; Cloudflare
+manages their HTTPS certificates. The zone's Always Use HTTPS setting redirects
+plain HTTP requests to HTTPS.
 
 Cloudflare Workers Builds is configured for the `main` branch of
 `Hakentakken/outskyz`, with `npm run build:cloudflare` as the build command and
@@ -147,7 +155,7 @@ npm run preview:cloudflare
 node tools/check-cloudflare.mjs http://localhost:8787
 # Publish using an authenticated Wrangler account:
 npm run deploy:cloudflare
-node tools/check-cloudflare.mjs https://outskyz.pokegamere.workers.dev
+node tools/check-cloudflare.mjs https://outskyz.com
 ```
 
 `NEXT_PUBLIC_*` variables must exist at build time (`.env.local` locally or build
@@ -155,8 +163,11 @@ variables in CI). Add server credentials as encrypted Worker secrets, using
 `npx wrangler secret put VARIABLE_NAME`; never commit their values. Configure
 Supabase Auth's Site URL to the production origin and allow these exact redirects:
 
-- `https://outskyz.pokegamere.workers.dev/auth/callback`
-- `https://outskyz.pokegamere.workers.dev/auth/callback?next=/reset-password`
+- `https://outskyz.com/auth/callback`
+- `https://outskyz.com/auth/callback?next=/reset-password`
+
+Keep the existing Worker-address callbacks and mobile reset callback allowed
+while the fallback address remains available.
 
 ### Free-tier design
 
@@ -175,6 +186,8 @@ Migration validation: production build and TypeScript passed; 52 integration
 checks passed against the deployed Worker (public pages, RSC navigation, auth
 guards, static images, video ranges, and 404s). Supabase Auth and database reads
 were reachable. Desktop and compact layouts were checked in the browser.
+The same 52 checks passed at `https://outskyz.com` using updated public DNS,
+with valid TLS, canonical metadata, and path/query-preserving `www` redirects.
 The documentary also played successfully in the live browser. Authenticated
 admin writes and payment transactions were not exercised.
 

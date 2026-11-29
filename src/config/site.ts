@@ -9,7 +9,7 @@ export const siteConfig = {
   description:
     "Outskyz is a premium adventure travel company crafting cinematic journeys to the world's wildest horizons. From the high Himalayas to remote coasts, we design bespoke expeditions for those who seek more than a trip — an odyssey.",
   tagline: "One Ultimate Take-Off.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://outskyz.pokegamere.workers.dev",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://outskyz.com",
   locale: "en_IN",
   brand: {
     colors: {
