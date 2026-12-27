@@ -37,6 +37,8 @@ interface NavItem {
   href: string;
   /** Only items that declare columns render a mega-menu panel. */
   columns?: readonly MegaColumn[];
+  /** Keep the label navigable when its item also has a mega-menu. */
+  directLink?: boolean;
   /** Trailing "see everything" row inside the panel. */
   footnote?: NavLink;
   /** Editorial preview image shown beside the links (downloads after first open). */
@@ -236,6 +238,31 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
     },
     { label: "Packages", href: "/packages" },
     {
+      label: "Services",
+      href: "/services",
+      directLink: true,
+      columns: [
+        {
+          heading: "Aerial shows",
+          links: [
+            { label: "Drone Show", href: "/services/drone-show" },
+            {
+              label: "Flying LED Display",
+              href: "/services/flying-led-display",
+            },
+          ],
+        },
+        {
+          heading: "Plan an experience",
+          links: [
+            { label: "All Aerial Services", href: "/services" },
+            { label: "Contact our team", href: "/contact" },
+          ],
+        },
+      ],
+      footnote: { label: "Explore all services", href: "/services" },
+    },
+    {
       label: "Company",
       href: "/about",
       columns: [
@@ -300,7 +327,40 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
                 }
               }}
             >
-              {item.columns ? (
+              {item.directLink ? (
+                <div className="flex items-center">
+                  <Link
+                    href={item.href}
+                    aria-current={isCurrent ? "page" : undefined}
+                    className={cn(trigger, "pr-1.5")}
+                  >
+                    {item.label}
+                  </Link>
+                  <button
+                    type="button"
+                    aria-label={`${isOpen ? "Close" : "Open"} ${item.label} menu`}
+                    aria-expanded={isOpen}
+                    aria-haspopup="true"
+                    aria-controls={panelId(item.label)}
+                    onClick={() => {
+                      if (pinnedMenu === item.label) {
+                        closeAll();
+                      } else {
+                        setPinnedMenu(item.label);
+                      }
+                    }}
+                    className="flex h-9 w-7 items-center justify-center rounded-sm text-ivory/75 transition-colors hover:bg-gold/10 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                  >
+                    <ChevronDown
+                      className={cn(
+                        "h-3.5 w-3.5 transition-transform duration-300",
+                        isOpen && "rotate-180",
+                      )}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+              ) : item.columns ? (
                 <button
                   type="button"
                   aria-expanded={isOpen}

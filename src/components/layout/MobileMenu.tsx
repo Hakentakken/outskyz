@@ -116,6 +116,28 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
               >
                 {item.label}
               </Link>
+              {item.href === "/services" ? (
+                <ul className="ml-3 mt-3 space-y-1 border-l border-gold/25 pl-4">
+                  <li>
+                    <Link
+                      href="/services/drone-show"
+                      onClick={handleLinkClick}
+                      className="inline-flex min-h-10 items-center text-sm text-ivory/60 transition-colors hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                    >
+                      Drone Show
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/services/flying-led-display"
+                      onClick={handleLinkClick}
+                      className="inline-flex min-h-10 items-center text-sm text-ivory/60 transition-colors hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                    >
+                      Flying LED Display
+                    </Link>
+                  </li>
+                </ul>
+              ) : null}
             </li>
           ))}
         </ul>

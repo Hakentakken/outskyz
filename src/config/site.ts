@@ -39,6 +39,7 @@ export const siteConfig = {
       { label: "Packages", href: "/packages" },
       { label: "Safety", href: "/safety" },
       { label: "Gallery", href: "/gallery" },
+      { label: "Services", href: "/services" },
       { label: "Contact", href: "/contact" },
     ] satisfies NavItem[],
     explore: [
