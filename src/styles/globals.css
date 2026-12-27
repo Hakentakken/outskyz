@@ -1014,5 +1014,29 @@ h6 {
   .js-reveal-armed .reveal,
   .js-reveal-armed .reveal-mask > span { opacity: 1; transform: none; }
   .travel-hero-copy { animation: none; }
+  .service-play-pulse::before { animation: none; opacity: 0; }
+}
+
+/* Service showcase video stage */
+.service-play-pulse::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(139, 233, 255, 0.5);
+  animation: service-play-ring 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes service-play-ring {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.95);
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
 }
 
