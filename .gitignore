@@ -52,6 +52,7 @@ devserver_err.log
 /.open-next/
 /.wrangler/
 /.migration/
+/.crew-build/
 .dev.vars*
 /public/_optimized/
 /src/generated/
