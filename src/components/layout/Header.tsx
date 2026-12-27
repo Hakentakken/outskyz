@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, ShoppingCart } from "lucide-react";
 import { resources } from "@/config/resources";
 import { siteConfig } from "@/config/site";
@@ -28,12 +29,14 @@ import { useCart } from "@/contexts/CartContext";
  * with the bar.
  */
 export function Header() {
+  const pathname = usePathname();
   const [scrollState, setScrollState] = useState<
     "top" | "resting" | "solid"
   >("top");
   const [megaOpen, setMegaOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { totalItems } = useCart();
+  const softenHeroWatermark = pathname === "/" && scrollState === "top" && !megaOpen;
 
   useEffect(() => {
     let frame = 0;
@@ -78,9 +81,12 @@ export function Header() {
             "border-b border-gold/30 bg-void/92 shadow-[0_10px_44px_rgba(0,0,0,0.6)] backdrop-blur-xl",
         )}
       >
+        {softenHeroWatermark ? (
+          <div aria-hidden="true" className="home-hero-watermark-softener" />
+        ) : null}
         <div
           className={cn(
-            "flex items-center justify-between px-6 transition-[height] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:px-8 lg:px-12",
+            "relative z-10 flex items-center justify-between px-6 transition-[height] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:px-8 lg:px-12",
             scrollState === "solid" ? "h-[68px]" : "h-20",
           )}
         >
