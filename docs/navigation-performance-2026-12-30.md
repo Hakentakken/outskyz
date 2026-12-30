@@ -1,5 +1,21 @@
 # Navigation performance review — 30 December 2026
 
+## Follow-up: visible navigation and scrolling
+
+The initial measurements below checked heading presence, which understated the time until animated content was visible. The follow-up `tools/measure-visible-navigation.cjs` uses actual desktop/mobile menu clicks, waits for heading opacity >= 0.95 and mobile dialog dismissal, and applies 100 ms network latency, 4 Mbps download bandwidth, and 4x CPU throttling. Fresh browser contexts are used per device with a 300 ms menu-reading interval. Results are synthetic samples, not guarantees.
+
+- Main navigation now prefetches while visible. Submenu links prefetch when their menu opens; unopened menus remain intent-only.
+- Service hero text and Home CTA content no longer wait for entrance animations.
+- Mobile page selection dismisses its overlay immediately.
+- A Next.js 16 migration setting was missing: global smooth scrolling was animating route resets. Live frame recording showed Home remain at scrollY 1600 after the route changed, then spend about 1.2 seconds scrolling to zero. Adding `data-scroll-behavior="smooth"` to the root HTML lets Next suppress smooth scrolling for route changes while keeping in-page anchor scrolling.
+- The scroll regression test (`tools/check-route-scroll.cjs`) confirms the route and scroll position change together from service/1600 to Home/0 in production preview.
+
+Before/after live samples for the prefetch/menu/hero changes: desktop Drone Show 1455 -> 593 ms, Flying LED Display 1005 -> 568 ms; mobile Drone Show 824 -> 305 ms, Flying LED Display 729 -> 337 ms. Network variance remains, especially for uncached dynamic catalogue pages. One menu-open attempt timed out in the automated sweep; the repeated sweep passed. The scroll fix is validated separately rather than attributing these measurements to it.
+
+Build/type checking, lint, all 25 route checks, back/forward and mobile navigation, and 38 Cloudflare integration checks passed for the navigation changes. The additional scroll setting passed a rebuilt production preview and its focused regression test. Commits are pushed to the existing `Hakentakken/outskyz` repository on `main` before deployment.
+
+## Initial review
+
 Deployed to https://outskyz.com. Cloudflare version: `44681331-aad2-4474-9bcf-1ad9daeeb9b2`.
 
 ## Findings and changes
