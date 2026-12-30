@@ -17,7 +17,9 @@ import { Inter, Playfair_Display } from "next/font/google";
 export const fontDisplay = Playfair_Display({
   variable: "--font-playfair-display",
   subsets: ["latin"],
-  display: "swap",
+  // Keep text stable on slow first visits instead of repainting it when a
+  // late font arrives. Cached fonts still use the branded face immediately.
+  display: "optional",
   weight: ["500", "600", "700"],
   // Latin only; drops the Cyrillic/Vietnamese subsets.
   preload: true,
@@ -26,7 +28,7 @@ export const fontDisplay = Playfair_Display({
 export const fontBody = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  display: "swap",
+  display: "optional",
   weight: ["400", "500", "600", "700"],
   preload: true,
 });

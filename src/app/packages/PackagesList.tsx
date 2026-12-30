@@ -146,7 +146,7 @@ export default function PackagesList({ packages }: { packages: Package[] }) {
           {filtered.map((pkg) => (
             <div
               key={pkg.slug}
-              className="group border-gold/25 bg-void/60 hover:border-gold/50 flex flex-col rounded-md border p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_40px_rgba(212,175,55,0.1)]"
+              className="group border-gold/25 bg-void/60 hover:border-gold/50 relative flex flex-col rounded-md border p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_40px_rgba(212,175,55,0.1)]"
             >
               {pkg.popular ? (
                 <span className="bg-gold absolute -top-3 right-6 rounded-sm px-3 py-1 text-xs font-semibold tracking-widest text-black uppercase">
