@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { PageHero } from "@/components/sections/PageHero";
 import { images } from "@/config/images";
@@ -13,7 +12,6 @@ import { WhatsAppIcon } from "@/components/ui/SocialIcon";
 import { siteConfig } from "@/config/site";
 import { enquiryInterests, isAerialEnquiry } from "@/config/enquiries";
 import { whatsappDraftUrl } from "@/lib/whatsapp";
-import { fadeUp, staggerContainer, fadeUpViewport } from "@/lib/animations";
 
 export default function ContactForm({
   initialInterest = "",
@@ -96,15 +94,8 @@ export default function ContactForm({
       <Section background="default" spacing="large">
         <SectionHeading eyebrow="Contact" title="Get In Touch" align="center" />
 
-        <motion.div
-          className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-          variants={staggerContainer}
-          {...fadeUpViewport}
-        >
-          <motion.div
-            variants={fadeUp}
-            className="border-gold/20 bg-coal/50 flex flex-col items-center rounded-md border p-8 text-center"
-          >
+        <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="border-gold/20 bg-coal/50 flex flex-col items-center rounded-md border p-8 text-center">
             <Mail className="text-gold h-8 w-8" aria-hidden="true" />
             <h3 className="font-display text-ivory mt-4 text-lg">Email</h3>
             <a
@@ -113,12 +104,9 @@ export default function ContactForm({
             >
               {siteConfig.contact.email}
             </a>
-          </motion.div>
+          </div>
 
-          <motion.div
-            variants={fadeUp}
-            className="border-gold/20 bg-coal/50 flex flex-col items-center rounded-md border p-8 text-center"
-          >
+          <div className="border-gold/20 bg-coal/50 flex flex-col items-center rounded-md border p-8 text-center">
             <Phone className="text-gold h-8 w-8" aria-hidden="true" />
             <h3 className="font-display text-ivory mt-4 text-lg">
               Call or WhatsApp
@@ -139,19 +127,16 @@ export default function ContactForm({
               Chat about packages
               <span className="sr-only"> on WhatsApp (opens in a new tab)</span>
             </a>
-          </motion.div>
+          </div>
 
-          <motion.div
-            variants={fadeUp}
-            className="border-gold/20 bg-coal/50 flex flex-col items-center rounded-md border p-8 text-center"
-          >
+          <div className="border-gold/20 bg-coal/50 flex flex-col items-center rounded-md border p-8 text-center">
             <MapPin className="text-gold h-8 w-8" aria-hidden="true" />
             <h3 className="font-display text-ivory mt-4 text-lg">Location</h3>
             <p className="text-muted mt-2 text-sm">
               {siteConfig.contact.address}
             </p>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </Section>
 
       {/* Contact Form */}

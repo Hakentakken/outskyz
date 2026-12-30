@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
+import { usePathname } from "next/navigation";
 import {
   loadBrowserSupabaseClient,
   isSupabaseConfigured,
@@ -53,6 +54,9 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const accountRoute =
+    /^\/(login|signup|reset-password|auth|admin|orders)(\/|$)/.test(pathname);
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -86,18 +90,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!configured) return;
 
     let cancelled = false;
+    let started = false;
     let unsubscribe: (() => void) | null = null;
 
     /**
-     * Resolve the initial session from the SSR cookie so the first paint
-     * already knows whether the visitor is signed in - no logged-out flash.
-     *
-     * supabase-js is ~66 KB gzipped and is now fetched lazily (see
-     * loadBrowserSupabaseClient), so this awaits that dynamic import. It runs
-     * from the first idle slot after paint, which is why the header shows its
-     * loading placeholder for a beat on a cold visit.
+     * Resolve existing sessions and subscribe on account routes. Anonymous
+     * public visitors do not download the SDK just to discover no session.
      */
     const start = async (): Promise<void> => {
+      if (cancelled || started) return;
+      started = true;
       const supabase = await loadBrowserSupabaseClient().catch(() => null);
       if (!supabase) {
         // Unconfigured, or the chunk never arrived: settle, never crash.
@@ -158,34 +160,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    /*
-     * Keep the auth chunk off the critical path: fetch it in the first idle
-     * slot after paint instead of as part of the initial page bundle. The
-     * timeout guarantees it still runs promptly on a busy main thread.
-     */
-    const idleWindow = window as Window & {
-      requestIdleCallback?: (
-        callback: () => void,
-        options?: { timeout: number },
-      ) => number;
+    // Public browsing and WhatsApp enquiries need no auth SDK. Restore an
+    // existing cookie session, or initialize when an account route is opened.
+    // Recheck on focus so signing in in another tab is still picked up.
+    const maybeStart = () => {
+      if (
+        accountRoute ||
+        /(?:^|;\s*)sb-[^=;]+-auth-token(?:\.\d+)?=/.test(document.cookie)
+      ) {
+        void start();
+      } else if (!started && !cancelled) {
+        setIsLoading(false);
+      }
     };
-    if (typeof idleWindow.requestIdleCallback === "function") {
-      idleWindow.requestIdleCallback(() => void start(), { timeout: 1500 });
-    } else {
-      window.setTimeout(() => void start(), 1);
-    }
+    queueMicrotask(maybeStart);
+    window.addEventListener("focus", maybeStart);
 
     return () => {
       cancelled = true;
+      window.removeEventListener("focus", maybeStart);
       unsubscribe?.();
     };
-  }, [configured, loadProfile]);
+  }, [configured, loadProfile, accountRoute]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     setIsSubmitting(true);
     try {
       const supabase = await loadBrowserSupabaseClient();
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
       if (error) return { error: authErrorMessage(error) };
       return { error: null };
     } catch (error) {
@@ -211,7 +216,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           },
         });
         if (error) {
-          return { error: authErrorMessage(error), needsEmailConfirmation: false };
+          return {
+            error: authErrorMessage(error),
+            needsEmailConfirmation: false,
+          };
         }
 
         // With email confirmation enabled there is no session yet.
@@ -222,7 +230,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         return { error: null, needsEmailConfirmation };
       } catch (error) {
-        return { error: authErrorMessage(error), needsEmailConfirmation: false };
+        return {
+          error: authErrorMessage(error),
+          needsEmailConfirmation: false,
+        };
       } finally {
         setIsSubmitting(false);
       }

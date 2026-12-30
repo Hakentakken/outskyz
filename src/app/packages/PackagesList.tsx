@@ -3,14 +3,12 @@
 import { WhatsAppEnquiryButton } from "@/components/cards/WhatsAppEnquiryButton";
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { Clock, MapPin } from "lucide-react";
 import { Section } from "@/components/sections/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Container } from "@/components/ui/Container";
 import { type Package, packageFilters } from "@/data/packages";
-import { fadeUp, staggerContainer, fadeUpViewport } from "@/lib/animations";
 
 export default function PackagesList({ packages }: { packages: Package[] }) {
   const [destination, setDestination] = useState("All");
@@ -144,15 +142,10 @@ export default function PackagesList({ packages }: { packages: Package[] }) {
             No packages match these filters.
           </p>
         )}
-        <motion.div
-          className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3"
-          variants={staggerContainer}
-          {...fadeUpViewport}
-        >
+        <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3">
           {filtered.map((pkg) => (
-            <motion.div
+            <div
               key={pkg.slug}
-              variants={fadeUp}
               className="group border-gold/25 bg-void/60 hover:border-gold/50 flex flex-col rounded-md border p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_40px_rgba(212,175,55,0.1)]"
             >
               {pkg.popular ? (
@@ -221,9 +214,9 @@ export default function PackagesList({ packages }: { packages: Package[] }) {
                   View package details
                 </Link>
               </div>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
       </Section>
     </>
   );

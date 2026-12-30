@@ -1,8 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Check, X } from "lucide-react";
-import { fadeUp, staggerContainer, fadeUpViewport } from "@/lib/animations";
 
 interface ItineraryItem {
   day: string;
@@ -19,48 +17,58 @@ interface Props {
 export function PackageItinerary({ itinerary, includes, excludes }: Props) {
   return (
     <>
-      <motion.div
-        className="mt-12 space-y-6"
-        variants={staggerContainer}
-        {...fadeUpViewport}
-      >
+      <div className="mt-12 space-y-6">
         {itinerary.map((item) => (
-          <motion.div
-            key={item.day}
-            variants={fadeUp}
-            className="flex gap-6"
-          >
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-gold/30 bg-gold/10 text-gold">
+          <div key={item.day} className="flex gap-6">
+            <div className="border-gold/30 bg-gold/10 text-gold flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border">
               <span className="text-xs font-semibold">{item.day}</span>
             </div>
             <div>
-              <h3 className="font-display text-xl text-ivory">{item.title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted">{item.description}</p>
+              <h3 className="font-display text-ivory text-xl">{item.title}</h3>
+              <p className="text-muted mt-1 text-sm leading-relaxed">
+                {item.description}
+              </p>
             </div>
-          </motion.div>
+          </div>
         ))}
-      </motion.div>
+      </div>
 
       <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-2">
         <div>
-          <h2 className="font-display text-2xl text-ivory">What&apos;s Included</h2>
-          <div className="mt-4 h-px w-full bg-gold/20" />
+          <h2 className="font-display text-ivory text-2xl">
+            What&apos;s Included
+          </h2>
+          <div className="bg-gold/20 mt-4 h-px w-full" />
           <ul className="mt-6 space-y-3">
             {includes.map((item) => (
-              <li key={item} className="flex items-start gap-3 text-sm text-ivory/80">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+              <li
+                key={item}
+                className="text-ivory/80 flex items-start gap-3 text-sm"
+              >
+                <Check
+                  className="text-gold mt-0.5 h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
                 {item}
               </li>
             ))}
           </ul>
         </div>
         <div>
-          <h2 className="font-display text-2xl text-ivory">What&apos;s Excluded</h2>
-          <div className="mt-4 h-px w-full bg-gold/20" />
+          <h2 className="font-display text-ivory text-2xl">
+            What&apos;s Excluded
+          </h2>
+          <div className="bg-gold/20 mt-4 h-px w-full" />
           <ul className="mt-6 space-y-3">
             {excludes.map((item) => (
-              <li key={item} className="flex items-start gap-3 text-sm text-ivory/80">
-                <X className="mt-0.5 h-4 w-4 shrink-0 text-ivory/40" aria-hidden="true" />
+              <li
+                key={item}
+                className="text-ivory/80 flex items-start gap-3 text-sm"
+              >
+                <X
+                  className="text-ivory/40 mt-0.5 h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
                 {item}
               </li>
             ))}

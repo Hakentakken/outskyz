@@ -6,15 +6,15 @@ import { resources } from "@/config/resources";
 /**
  * Plays all six documentary chapters in order from Cloudflare static assets.
  * Full-length, web-optimized copies preserve the original footage and audio.
- * Poster-first rendering, reduced-motion/data-saver support, one-clip preloading,
- * and the local fallback keep the hero usable on slower connections.
+ * Playback starts on request so the film never competes with initial page
+ * loading. Near-end preloading and the local fallback preserve chapter flow.
  */
 export function DocumentaryReel() {
   const clips = resources.documentary;
   const localFallback = resources.sky.altitudeVideo;
 
   const [activeClip, setActiveClip] = useState(0);
-  /** True once the visitor (or an eligible auto-start) begins the reel. */
+  /** True once the visitor chooses to play the reel. */
   const [running, setRunning] = useState(false);
   const [preloadFor, setPreloadFor] = useState<string | null>(null);
   /** True after every documentary clip has errored at least once. */
@@ -47,28 +47,6 @@ export function DocumentaryReel() {
     if (usingFallback) return;
     setActiveClip((clip) => (clip + 1) % clips.length);
   };
-
-  // Auto-start only for visitors for whom the video is worth its bytes.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const conn = (
-      navigator as Navigator & {
-        connection?: { saveData?: boolean; effectiveType?: string };
-      }
-    ).connection;
-    if (conn?.saveData) return;
-    if (conn?.effectiveType && /^(slow-)?2g$|^3g$/.test(conn.effectiveType))
-      return;
-    if (window.innerWidth < 768) return;
-
-    // Defer out of the effect body (same pattern as LazyVideoTile) so the
-    // first commit is never cascaded by a synchronous state update.
-    const id = window.setTimeout(() => setRunning(true), 0);
-    return () => window.clearTimeout(id);
-  }, []);
 
   // Watchdog: a media request can stall (browsers abort media requests
   // after ~15 s of no data). If the active clip has not delivered any bytes
@@ -251,9 +229,7 @@ export function DocumentaryReel() {
         </div>
       ) : null}
 
-      {/* One-tap start for visitors the autoplay gate skipped (mobile,
-          reduced motion, data saver) and for any environment that refused
-          the autoplay attribute — the click supplies the user gesture.
+      {/* Playback always starts with a visitor's gesture, including on desktop.
           Lives OUTSIDE the aria-hidden backdrop so it stays focusable. */}
       {!running || fallbackFailed || playbackRefused ? (
         <button
