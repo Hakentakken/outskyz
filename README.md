@@ -6,26 +6,26 @@ Outskyz is a premium adventure travel company. This repository contains the prod
 
 ## Tech Stack
 
-| Layer              | Technology                              |
-| ------------------ | --------------------------------------- |
-| Framework          | Next.js 16 (App Router)                 |
-| Language           | TypeScript 5                            |
-| Styling            | Tailwind CSS v4                         |
-| Fonts              | Playfair Display + Inter (next/font)    |
-| Animation          | Framer Motion                           |
-| Icons              | Lucide React                            |
-| Validation         | Zod + React Hook Form                   |
-| Backend            | Supabase (PostgreSQL + Auth + Storage)  |
-| Payments           | Razorpay                                |
-| Linting            | ESLint 9                                |
-| Formatting         | Prettier                                |
-| Deployment         | Cloudflare Workers + static assets (OpenNext) |
+| Layer      | Technology                                    |
+| ---------- | --------------------------------------------- |
+| Framework  | Next.js 16 (App Router)                       |
+| Language   | TypeScript 5                                  |
+| Styling    | Tailwind CSS v4                               |
+| Fonts      | Playfair Display + Inter (next/font)          |
+| Animation  | Framer Motion                                 |
+| Icons      | Lucide React                                  |
+| Validation | Zod + React Hook Form                         |
+| Backend    | Supabase (PostgreSQL + Auth + Storage)        |
+| Payments   | Finalized on WhatsApp                         |
+| Linting    | ESLint 9                                      |
+| Formatting | Prettier                                      |
+| Deployment | Cloudflare Workers + static assets (OpenNext) |
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 22+
+- Node.js 22.19+
 - npm 11+
 
 ### Installation
@@ -44,14 +44,14 @@ cp .env.example .env.local
 
 Fill in the required values in `.env.local`:
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Existing Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Public publishable key (legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` also supported) |
-| `NEXT_PUBLIC_SITE_URL` | Yes | Production origin; defaults to `https://outskyz.com` |
-| `SUPABASE_SERVICE_ROLE_KEY` | Cart/payment APIs | Server-only privileged key; never put in public variables |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Online payments | Public checkout key |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Online payments | Server payment credentials |
+| Variable                                 | Required                 | Description                                                                    |
+| ---------------------------------------- | ------------------------ | ------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`               | Yes                      | Existing Supabase project URL                                                  |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`   | Yes                      | Public publishable key (legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` also supported) |
+| `NEXT_PUBLIC_SITE_URL`                   | Yes                      | Production origin; defaults to `https://outskyz.com`                           |
+| `SUPABASE_SERVICE_ROLE_KEY`              | Contact/newsletter forms | Server-only privileged key; never put in public variables                      |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID`            | Future gateway only      | Public checkout key                                                            |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Future gateway only      | Server payment credentials                                                     |
 
 Public package browsing and offline enquiries do not require payment keys.
 
@@ -111,14 +111,54 @@ public/
 - **Dark mode only** — the brand is built around a dark, cinematic aesthetic. No light-mode toggle.
 - **Fonts are self-hosted** via `next/font` — zero external network requests for typography.
 
-## Known TODOs
+## Booking, enquiries and subscriptions
 
-- **Social links are placeholders.** `siteConfig.socials` in `src/config/site.ts` points at
-  `https://instagram.com` and `https://youtube.com`. Replace both with the real Outskyz profile URLs
-  before launch — the footer renders them as outbound links, so they currently ship as dead ends.
-- **Newsletter signup is not wired up.** The footer form validates the address client-side and shows a
-  success state, but nothing is persisted. Point it at the mailing-list provider (or a Supabase table)
-  when one is chosen.
+Bookings are finalized on WhatsApp at the number in `siteConfig.contact.phone`.
+Visitors choose a package on the home page, package listing or detail page and
+select **Enquire on WhatsApp**. The draft message includes their selected package,
+its page URL, destination, duration and listed starting price, with space to add
+travel dates and group size. The team confirms availability, the final package
+and payment arrangements in the conversation. No sign-in, cart, payment gateway
+or service-role key is needed for this flow.
+
+`siteConfig.bookingMode` is `whatsapp`. Cart and online-order creation APIs are
+disabled in this mode; old `/cart` and `/checkout` links redirect to `/packages`.
+Historical payment code is retained for a separately configured future gateway.
+
+The contact form now prepares a WhatsApp draft with the selected package/service,
+date, destination/venue and party size/occasion. It does not submit a lead or claim
+delivery. The visitor reviews and sends the draft in WhatsApp. The footer offers
+a WhatsApp enquiry instead of an unconfigured newsletter signup.
+
+For a future server-backed enquiry/newsletter inbox, apply `supabase/schema.sql` for a new
+project, followed by `supabase/migrations/202612300001_booking_and_leads.sql`.
+Existing projects only need the migration. It preserves
+`vivekganwal2004@gmail.com` as administrator. Set `SUPABASE_SERVICE_ROLE_KEY` in
+the server environment to save form submissions. Enquiries and subscriptions
+are visible in **Admin > Inbox**; this does not send email. The WhatsApp enquiry
+buttons work independently of these form tables and credentials.
+
+Audit implementation details and remaining content checks are recorded in
+`docs/audit-2026-12-30.md`. Run `node tools/check-audit.cjs <site-origin>` for the
+responsive/context/metadata checks (requires local Chrome on Windows). This
+replaces the older `tools/review-check.cjs` contact-form checks, which targeted
+the previous backend submission flow.
+
+Public adventure, package, destination and gallery pages read active Supabase rows on each request, deduplicating
+reads within the render. They do not use the read-only static cache; this increases
+dynamic requests compared with prerendering. Empty catalogues stay empty, and
+errors show the route error boundary rather than publishing stale prices. Without
+Supabase configuration, local seed previews are enquiry-only.
+
+Official social links are configured with `NEXT_PUBLIC_INSTAGRAM_URL` and
+`NEXT_PUBLIC_YOUTUBE_URL`; links are hidden until real profile URLs are supplied.
+The unused `crewai` dependency was removed; the local agent implementation remains.
+The Terser override in `package.json` supplies a patched version while preserving
+OpenNext's current adapter. Dependency updates were checked with a Cloudflare build.
+
+Run `npm test` for isolated PostgreSQL permission/checkout tests and input/payment
+validation tests, then `npm run typecheck`, `npm run lint`, and `npm run build`.
+The database tests use PGlite and do not connect to production.
 
 ## Deployment
 
@@ -174,7 +214,7 @@ while the fallback address remains available.
 - Images, JS, CSS, and fonts are served directly as Cloudflare static assets.
 - Videos are stored as static assets with a streaming Worker handler that supplies
   byte ranges for Safari and seeking. Video requests count toward Worker usage.
-- Public pages are prerendered and served from OpenNext's read-only static cache.
+- Editorial pages are prerendered; catalogue pages read current Supabase data at request time.
 - Protected pages and APIs retain their server authentication checks.
 - No R2, KV, Durable Objects, paid image transformations, or paid plan is required.
 - Workers Free currently allows 100,000 dynamic requests/day **across the account**
@@ -204,13 +244,6 @@ Old `/api/drive/:id` URLs redirect to the corresponding static file. The custom
 entry point in `cloudflare/worker.mjs` handles video ranges before OpenNext. Use
 OpenNext's preview/deploy commands (not bare `wrangler dev/deploy`) so the
 prerendered cache is populated into static assets before publishing.
-
-### Existing application limitations
-
-Public packages and adventures currently come from `src/data`, while admin edits
-write to Supabase. Publishing those edits into the public catalogue requires a
-separate data integration change. Payment APIs require credentials; configuring
-Cloudflare alone does not enable online purchases.
 
 ## License
 

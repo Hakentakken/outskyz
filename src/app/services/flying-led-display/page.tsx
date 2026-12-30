@@ -8,7 +8,7 @@ const description =
   "Make your message part of the sky with a flying LED display for greetings, event announcements, branding and advertising.";
 
 export const metadata: Metadata = {
-  title: `Flying LED Display | ${siteConfig.name}`,
+  title: "Flying LED Display",
   description,
   alternates: {
     canonical: "/services/flying-led-display",

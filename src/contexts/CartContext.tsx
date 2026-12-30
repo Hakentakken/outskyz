@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useState,
+  useRef,
   type ReactNode,
 } from "react";
 import { loadBrowserSupabaseClient } from "@/lib/supabase/client";
@@ -26,6 +27,8 @@ export interface CartItem {
 interface CartContextValue {
   items: CartItem[];
   isLoading: boolean;
+  error: string | null;
+  refreshCart: () => Promise<void>;
   totalItems: number;
   totalPrice: number;
   addToCart: (item: {
@@ -55,6 +58,11 @@ const CartContext = createContext<CartContextValue | undefined>(undefined);
  */
 export function CartProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const currentUserId = useRef(user?.id);
+  useEffect(() => {
+    currentUserId.current = user?.id;
+  }, [user?.id]);
+  const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<CartItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -71,9 +79,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
         .select("*")
         .eq("user_id", user.id)
         .order("created_at", { ascending: true });
-      if (!error && data) setItems(data as CartItem[]);
+      if (currentUserId.current !== user.id) return;
+      if (error) throw error;
+      setItems((data ?? []) as CartItem[]);
+      setError(null);
     } catch {
-      // A failed read must never break the page: the cart is an enhancement.
+      setError("Could not load your cart. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -120,11 +131,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${sessionData.session?.access_token ?? ""}`,
         },
-        body: JSON.stringify({ itemType: item.itemType, itemSlug: item.itemSlug }),
+        body: JSON.stringify({
+          itemType: item.itemType,
+          itemSlug: item.itemSlug,
+        }),
       });
       const result = (await response.json()) as { error?: string };
       if (response.ok) await fetchCart();
-      return { error: result.error ?? null };
+      return {
+        error: response.ok
+          ? null
+          : (result.error ?? "Could not add this item."),
+      };
     } catch {
       return { error: "We couldn't reach our servers. Please try again." };
     }
@@ -134,20 +152,33 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     try {
       const supabase = await loadBrowserSupabaseClient();
-      await supabase.from("cart_items").delete().eq("id", itemId);
+      const { error } = await supabase
+        .from("cart_items")
+        .delete()
+        .eq("id", itemId)
+        .eq("user_id", user.id);
+      if (error) throw error;
     } catch {
-      // Ignore: the refresh below re-syncs from the source of truth.
+      setError("Could not remove this item. Please retry.");
+      return;
     }
     await fetchCart();
   };
 
   const updateQuantity = async (itemId: string, quantity: number) => {
-    if (!user || quantity < 1) return;
+    if (!user || !Number.isInteger(quantity) || quantity < 1 || quantity > 100)
+      return;
     try {
       const supabase = await loadBrowserSupabaseClient();
-      await supabase.from("cart_items").update({ quantity }).eq("id", itemId);
+      const { error } = await supabase
+        .from("cart_items")
+        .update({ quantity })
+        .eq("id", itemId)
+        .eq("user_id", user.id);
+      if (error) throw error;
     } catch {
-      // See removeFromCart.
+      setError("Could not update your cart. Please retry.");
+      return;
     }
     await fetchCart();
   };
@@ -156,21 +187,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     try {
       const supabase = await loadBrowserSupabaseClient();
-      await supabase.from("cart_items").delete().eq("user_id", user.id);
+      const { error } = await supabase
+        .from("cart_items")
+        .delete()
+        .eq("user_id", user.id);
+      if (error) throw error;
       setItems([]);
     } catch {
-      // See removeFromCart.
+      setError("Could not update your cart. Please retry.");
+      return;
     }
   };
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
-  const totalPrice = items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
+  const totalPrice = items.reduce(
+    (sum, item) => sum + item.unit_price * item.quantity,
+    0,
+  );
 
   return (
     <CartContext.Provider
       value={{
         items,
         isLoading,
+        error,
+        refreshCart: fetchCart,
         totalItems,
         totalPrice,
         addToCart,

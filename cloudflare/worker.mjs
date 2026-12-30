@@ -1,4 +1,5 @@
 import nextWorker from "../.open-next/worker.js";
+import { secureResponse } from "./security-headers.mjs";
 import videoSizes from "../src/generated/video-sizes.json" with { type: "json" };
 export * from "../.open-next/worker.js";
 
@@ -65,19 +66,19 @@ async function serveVideo(request, env) {
 }
 
 const worker = {
-  fetch(request, env, ctx) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.hostname === "www.outskyz.com") {
       url.hostname = "outskyz.com";
       url.protocol = "https:";
-      return Response.redirect(url.toString(), 308);
+      return secureResponse(Response.redirect(url.toString(), 308));
     }
     const path = url.pathname;
     if (path.startsWith("/resources/") && path.endsWith(".mp4") &&
         (request.method === "GET" || request.method === "HEAD")) {
-      return serveVideo(request, env);
+      return secureResponse(await serveVideo(request, env));
     }
-    return nextWorker.fetch(request, env, ctx);
+    return secureResponse(await nextWorker.fetch(request, env, ctx));
   },
 };
 

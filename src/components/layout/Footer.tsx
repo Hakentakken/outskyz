@@ -1,13 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
-import { InstagramIcon, WhatsAppIcon, YoutubeIcon } from "@/components/ui/SocialIcon";
+import {
+  InstagramIcon,
+  WhatsAppIcon,
+  YoutubeIcon,
+} from "@/components/ui/SocialIcon";
 import { resources } from "@/config/resources";
 import { siteConfig } from "@/config/site";
 import { Container } from "@/components/ui/Container";
 import { Divider } from "@/components/ui/Divider";
-import { NewsletterForm } from "@/components/ui/NewsletterForm";
 import { adventures } from "@/data/adventures";
-import { destinations } from "@/data/destinations";
 
 const FOOTER_DESCRIPTION =
   "Curating unforgettable adventure experiences across the world.";
@@ -33,7 +35,7 @@ const socialClass =
  */
 export function Footer() {
   return (
-    <footer className="border-t border-gold/25 bg-coal">
+    <footer className="border-gold/25 bg-coal border-t">
       {/* Band 1 — brand + newsletter */}
       <Container className="pt-16 pb-12">
         <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
@@ -51,16 +53,29 @@ export function Footer() {
                 className="h-14 w-auto brightness-110 transition-all duration-300 group-hover:scale-[1.035] group-hover:brightness-125 group-hover:drop-shadow-[0_0_16px_rgba(70,181,255,0.45)]"
               />
             </Link>
-            <p className="mt-5 text-xs font-semibold uppercase tracking-[0.25em] text-gold">
+            <p className="text-gold mt-5 text-xs font-semibold tracking-[0.25em] uppercase">
               {siteConfig.tagline}
             </p>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
+            <p className="text-muted mt-3 max-w-md text-sm leading-relaxed">
               {FOOTER_DESCRIPTION}
             </p>
           </div>
 
-          <div className="lg:border-l lg:border-gold/15 lg:pl-10">
-            <NewsletterForm />
+          <div className="lg:border-gold/15 lg:border-l lg:pl-10">
+            <h2 className={columnHeadingClass}>Plan with our team</h2>
+            <p className="text-ivory/80 mt-4 text-sm leading-relaxed">
+              Choose your experience, confirm the details and arrange payment
+              with us on WhatsApp.
+            </p>
+            <a
+              href={siteConfig.contact.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="border-gold/40 text-gold mt-5 inline-flex min-h-11 items-center rounded-sm border px-5 py-3 text-sm"
+            >
+              Start a WhatsApp enquiry
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
           </div>
         </div>
 
@@ -87,7 +102,7 @@ export function Footer() {
               <li className="pt-2">
                 <Link
                   href="/adventures"
-                  className="inline-block py-2 text-sm font-semibold text-gold transition-colors duration-300 hover:text-gold-bright"
+                  className="text-gold hover:text-gold-bright inline-block py-2 text-sm font-semibold transition-colors duration-300"
                 >
                   View All →
                 </Link>
@@ -99,13 +114,10 @@ export function Footer() {
           <nav aria-label="Footer — Destinations">
             <h2 className={columnHeadingClass}>Destinations</h2>
             <ul className="mt-5 space-y-2.5">
-              {destinations.map((destination) => (
-                <li key={destination.slug}>
-                  <Link
-                    href={`/destinations/${destination.slug}`}
-                    className={linkClass}
-                  >
-                    {destination.name}
+              {siteConfig.navigation.destinations.map((destination) => (
+                <li key={destination.href}>
+                  <Link href={destination.href} className={linkClass}>
+                    {destination.label}
                   </Link>
                 </li>
               ))}
@@ -129,11 +141,11 @@ export function Footer() {
           {/* Contact + socials */}
           <div>
             <h2 className={columnHeadingClass}>Contact</h2>
-            <ul className="mt-5 space-y-3 text-sm text-ivory/70">
+            <ul className="text-ivory/70 mt-5 space-y-3 text-sm">
               <li>
                 <a
                   href={`mailto:${siteConfig.contact.email}`}
-                  className="inline-flex min-h-11 items-center break-all text-sm transition-colors duration-300 hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                  className="hover:text-gold focus-visible:outline-gold inline-flex min-h-11 items-center text-sm break-all transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   {siteConfig.contact.email}
                 </a>
@@ -141,7 +153,7 @@ export function Footer() {
               <li>
                 <a
                   href={`tel:${siteConfig.contact.phone}`}
-                  className="inline-flex min-h-11 items-center text-sm transition-colors duration-300 hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                  className="hover:text-gold focus-visible:outline-gold inline-flex min-h-11 items-center text-sm transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   {siteConfig.contact.phoneDisplay}
                 </a>
@@ -159,35 +171,38 @@ export function Footer() {
               >
                 <WhatsAppIcon className="h-4 w-4" />
               </a>
-              <a
-                href={siteConfig.socials.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${siteConfig.name} on Instagram`}
-                className={socialClass}
-              >
-                <InstagramIcon className="h-4 w-4" />
-              </a>
-              <a
-                href={siteConfig.socials.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${siteConfig.name} on YouTube`}
-                className={socialClass}
-              >
-                <YoutubeIcon className="h-4 w-4" />
-              </a>
+              {siteConfig.socials.instagram && (
+                <a
+                  href={siteConfig.socials.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${siteConfig.name} on Instagram`}
+                  className={socialClass}
+                >
+                  <InstagramIcon className="h-4 w-4" />
+                </a>
+              )}
+              {siteConfig.socials.youtube && (
+                <a
+                  href={siteConfig.socials.youtube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${siteConfig.name} on YouTube`}
+                  className={socialClass}
+                >
+                  <YoutubeIcon className="h-4 w-4" />
+                </a>
+              )}
             </div>
           </div>
         </div>
       </Container>
 
       {/* Band 3 — legal bar */}
-      <div className="border-t border-gold/15 bg-void/40">
-        <Container className="flex flex-col items-center justify-between gap-4 pt-6 pb-24 text-xs text-muted sm:flex-row sm:py-6">
+      <div className="border-gold/15 bg-void/40 border-t">
+        <Container className="text-muted flex flex-col items-center justify-between gap-4 pt-6 pb-24 text-xs sm:flex-row sm:py-6">
           <p>
-            © {new Date().getFullYear()} {siteConfig.name}. All rights
-            reserved.
+            © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
           </p>
           <nav aria-label="Legal" className="sm:mr-16">
             <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
@@ -195,7 +210,7 @@ export function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-block py-1.5 transition-colors duration-300 hover:text-gold"
+                    className="hover:text-gold inline-block py-1.5 transition-colors duration-300"
                   >
                     {item.label}
                   </Link>
@@ -208,4 +223,3 @@ export function Footer() {
     </footer>
   );
 }
-

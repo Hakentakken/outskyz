@@ -6,7 +6,7 @@ const description =
   "Explore Outskyz aerial services: synchronized drone shows and flying LED displays that turn the night sky into a stage for your event.";
 
 export const metadata: Metadata = {
-  title: `Services | ${siteConfig.name}`,
+  title: "Services",
   description,
   alternates: {
     canonical: "/services",

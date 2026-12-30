@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { cn } from "@/utils/cn";
 import {
   type AdventureCategory,
@@ -65,7 +65,7 @@ export function AdventureForm({
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors },
   } = useForm<AdventureFormValues>({
     defaultValues: initialData
@@ -88,7 +88,7 @@ export function AdventureForm({
           price:
             typeof initialData.price === "string"
               ? Number.parseFloat(initialData.price)
-              : initialData.price ?? 0,
+              : (initialData.price ?? 0),
           currency: initialData.currency ?? "INR",
           is_active: initialData.is_active ?? true,
         }
@@ -112,29 +112,36 @@ export function AdventureForm({
         },
   });
 
-  const image = watch("image");
+  const image = useWatch({ control, name: "image" });
 
   const onSubmit = async (data: AdventureFormValues) => {
     const category = data.category;
     const categoryLabel =
       data.categoryLabel && data.categoryLabel.trim()
         ? data.categoryLabel
-        : categoryOptions.find((c) => c.value === category)?.label ?? category;
+        : (categoryOptions.find((c) => c.value === category)?.label ??
+          category);
     await onSave({ ...data, category, categoryLabel });
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="font-display text-xl text-ivory">
-          {isNew ? "Create New Adventure" : `Edit "${initialData?.title ?? ""}"`}
+        <h3 className="font-display text-ivory text-xl">
+          {isNew
+            ? "Create New Adventure"
+            : `Edit "${initialData?.title ?? ""}"`}
         </h3>
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div>
           <label className={labelClasses}>Number (e.g. 07)</label>
-          <input {...register("number")} placeholder="07" className={fieldClasses} />
+          <input
+            {...register("number")}
+            placeholder="07"
+            className={fieldClasses}
+          />
         </div>
         <div>
           <label className={labelClasses}>Slug *</label>
@@ -154,7 +161,7 @@ export function AdventureForm({
           )}
         </div>
       </div>
-            <div>
+      <div>
         <label className={labelClasses}>Title *</label>
         <input
           {...register("title", { required: "Title is required" })}
@@ -223,7 +230,7 @@ export function AdventureForm({
           <p className="mt-1 text-xs text-red-400">{errors.image.message}</p>
         )}
         {image ? (
-          <div className="mt-3 w-full max-w-xs overflow-hidden rounded-md border border-gold/20">
+          <div className="border-gold/20 mt-3 w-full max-w-xs overflow-hidden rounded-md border">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={image}
@@ -265,7 +272,7 @@ export function AdventureForm({
           className={fieldClasses}
         />
       </div>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div>
           <label className={labelClasses}>Difficulty</label>
           <select {...register("difficulty")} className={fieldClasses}>
@@ -312,9 +319,9 @@ export function AdventureForm({
           id="is_active"
           type="checkbox"
           {...register("is_active")}
-          className="h-4 w-4 rounded border-gold/40 bg-coal/50 text-gold focus:ring-gold/40"
+          className="border-gold/40 bg-coal/50 text-gold focus:ring-gold/40 h-4 w-4 rounded"
         />
-        <label htmlFor="is_active" className="text-sm text-ivory/80">
+        <label htmlFor="is_active" className="text-ivory/80 text-sm">
           Active (visible on the site &amp; bookable)
         </label>
       </div>
@@ -324,7 +331,7 @@ export function AdventureForm({
           type="button"
           onClick={onCancel}
           disabled={loading}
-          className="rounded-sm border border-gold/30 px-5 py-2 text-xs font-semibold uppercase tracking-widest text-ivory/60 transition-colors hover:border-gold hover:text-gold disabled:opacity-50"
+          className="border-gold/30 text-ivory/60 hover:border-gold hover:text-gold rounded-sm border px-5 py-2 text-xs font-semibold tracking-widest uppercase transition-colors disabled:opacity-50"
         >
           Cancel
         </button>
@@ -332,7 +339,7 @@ export function AdventureForm({
           type="submit"
           disabled={loading}
           className={cn(
-            "rounded-sm px-6 py-2 text-xs font-semibold uppercase tracking-widest text-black transition-colors hover:opacity-90 disabled:opacity-50",
+            "rounded-sm px-6 py-2 text-xs font-semibold tracking-widest text-black uppercase transition-colors hover:opacity-90 disabled:opacity-50",
             "bg-gold",
           )}
         >

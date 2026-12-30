@@ -14,14 +14,15 @@
     "deploy:cloudflare": "opennextjs-cloudflare deploy",
     "typecheck": "tsc --noEmit",
     "check:cloudflare": "node tools/check-cloudflare.mjs",
-    "crew:run": "tsc --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck --strict --types node --noEmitOnError --outDir .crew-build src/crew-cli.ts && node .crew-build/crew-cli.js"
+    "crew:run": "tsc --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --skipLibCheck --strict --types node --noEmitOnError --outDir .crew-build src/crew-cli.ts && node .crew-build/crew-cli.js",
+    "test": "tsx --test tests/*.test.ts",
+    "pretypecheck": "node tools/prepare-images.mjs"
   },
   "dependencies": {
     "@next/env": "16.4.6",
     "@opennextjs/cloudflare": "1.20.19",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.111.0",
-    "crewai": "^1.0.1",
     "framer-motion": "^12.43.0",
     "lucide-react": "^1.28.0",
     "next": "16.4.6",
@@ -31,6 +32,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -41,12 +43,18 @@
     "lighthouse": "^13.5.0",
     "prettier": "^3.9.6",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "sharp": "0.34.5",
+    "sharp": "0.35.6",
     "tailwindcss": "^4",
+    "tsx": "^4.23.18",
     "typescript": "^5",
-    "wrangler": "4.169.1"
+    "wrangler": "4.177.0"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.19.0"
+  },
+  "overrides": {
+    "@node-minify/terser": {
+      "terser": "5.51.4"
+    }
   }
 }

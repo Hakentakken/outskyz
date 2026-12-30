@@ -3,14 +3,16 @@ import Link from "next/link";
 import { ArrowUpRight, Compass } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
-import { destinations } from "@/data/homepage";
+import { getDestinations } from "@/services/catalogue";
 
 type AnimationType =
   "fade-up" | "fade-in" | "scale-in" | "slide-left" | "slide-right" | "none";
 
-export function DestinationsSection({
+export async function DestinationsSection({
   animateDelay = 0,
 }: { animate?: AnimationType; animateDelay?: number } = {}) {
+  const destinations = await getDestinations();
+  if (!destinations.length) return null;
   return (
     <section
       id="destinations"
@@ -40,9 +42,13 @@ export function DestinationsSection({
 
         <div className="destination-postcards mt-12 sm:mt-16">
           {destinations.map((destination, index) => (
-            <Reveal key={destination.id} as="article" delay={(index % 2) * 130}>
+            <Reveal
+              key={destination.slug}
+              as="article"
+              delay={(index % 2) * 130}
+            >
               <Link
-                href={"/destinations/" + destination.id}
+                href={"/destinations/" + destination.slug}
                 className="destination-postcard group block"
               >
                 <div className="destination-image bg-coal relative overflow-hidden">

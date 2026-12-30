@@ -6,6 +6,9 @@ export interface Package {
   duration: string;
   durationDays: number;
   price: string;
+  numericPrice?: number;
+  currency?: string;
+  bookable?: boolean;
   image: string;
   highlights: string[];
   groupSize: string;
@@ -43,7 +46,8 @@ export const packages: Package[] = [
   {
     slug: "russia-sky-adventure",
     name: "Russia Sky Adventure",
-    description: "A 22-day solo skydiving progression programme with 25 jumps in Russia.",
+    description:
+      "A 22-day solo skydiving progression programme with 25 jumps in Russia.",
     destination: "Russia",
     duration: "22 days",
     durationDays: 22,
@@ -138,15 +142,60 @@ export const packages: Package[] = [
     popular: true,
     adventureType: "Sky",
     expenses: [
-      { category: "License package (2024 prices)", rub: 190206, inr: 228000, note: "Core training and 25 jumps." },
-      { category: "Visa (30-day tourist sticker visa)", rub: 12514, inr: 15000, note: "May be visa-free depending on eligibility." },
-      { category: "Flights", rub: 50054, inr: 60000, note: "Indicative fare; actual cost varies." },
-      { category: "Accommodation — 22 days", rub: 24778, inr: 29700, note: "Based on 8 people sharing a hostel room." },
-      { category: "Food — 22 days", rub: 22024, inr: 26400, note: "Approximate daily allowance." },
-      { category: "Airport transfers", rub: 5005, inr: 6000, note: "Local airport transfers." },
-      { category: "Insurance", rub: 1543, inr: 1850, note: "Mandatory; ensure adequate coverage." },
-      { category: "USPA membership & fees", rub: 10011, inr: 12000, note: "Converted from USD fees." },
-      { category: "Experience curation fee", rub: 8342, inr: 10000, note: "Programme planning and support." },
+      {
+        category: "License package (2024 prices)",
+        rub: 190206,
+        inr: 228000,
+        note: "Core training and 25 jumps.",
+      },
+      {
+        category: "Visa (30-day tourist sticker visa)",
+        rub: 12514,
+        inr: 15000,
+        note: "May be visa-free depending on eligibility.",
+      },
+      {
+        category: "Flights",
+        rub: 50054,
+        inr: 60000,
+        note: "Indicative fare; actual cost varies.",
+      },
+      {
+        category: "Accommodation — 22 days",
+        rub: 24778,
+        inr: 29700,
+        note: "Based on 8 people sharing a hostel room.",
+      },
+      {
+        category: "Food — 22 days",
+        rub: 22024,
+        inr: 26400,
+        note: "Approximate daily allowance.",
+      },
+      {
+        category: "Airport transfers",
+        rub: 5005,
+        inr: 6000,
+        note: "Local airport transfers.",
+      },
+      {
+        category: "Insurance",
+        rub: 1543,
+        inr: 1850,
+        note: "Mandatory; ensure adequate coverage.",
+      },
+      {
+        category: "USPA membership & fees",
+        rub: 10011,
+        inr: 12000,
+        note: "Converted from USD fees.",
+      },
+      {
+        category: "Experience curation fee",
+        rub: 8342,
+        inr: 10000,
+        note: "Programme planning and support.",
+      },
     ],
   },
   {

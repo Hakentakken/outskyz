@@ -7,7 +7,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "@/lib/supabase/client";
  * visitors to /login before the page (and its JS bundle) is served, so
  * protected screens are guarded server-side rather than merely hidden in the UI.
  */
-const PROTECTED_PREFIXES = ["/cart", "/orders", "/checkout"];
+const PROTECTED_PREFIXES = ["/orders"];
 
 /**
  * Routes that require an administrator. A signed-in non-admin is sent to the
@@ -25,6 +25,15 @@ const ADMIN_PREFIXES = ["/admin"];
  * could not verify, and no protected route was actually guarded.
  */
 export async function proxy(request: NextRequest) {
+  if (
+    ["/cart", "/checkout"].some(
+      (path) =>
+        request.nextUrl.pathname === path ||
+        request.nextUrl.pathname.startsWith(`${path}/`),
+    )
+  ) {
+    return NextResponse.redirect(new URL("/packages", request.url));
+  }
   // If Supabase is not configured, let every request through untouched so the
   // site still renders (read-only) rather than erroring on every navigation.
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
@@ -76,7 +85,9 @@ export async function proxy(request: NextRequest) {
         .eq("id", user.id)
         .single();
 
-      const isAdmin = Boolean((profile as { is_admin?: boolean } | null)?.is_admin);
+      const isAdmin = Boolean(
+        (profile as { is_admin?: boolean } | null)?.is_admin,
+      );
       if (!isAdmin) {
         const homeUrl = request.nextUrl.clone();
         homeUrl.pathname = "/";

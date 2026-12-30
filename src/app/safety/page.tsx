@@ -1,5 +1,13 @@
+import { CatalogueBoundary } from "@/components/sections/CatalogueBoundary";
 import type { Metadata } from "next";
-import { ShieldCheck, Award, Users, ClipboardCheck, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import {
+  ShieldCheck,
+  Award,
+  Users,
+  ClipboardCheck,
+  CheckCircle2,
+} from "lucide-react";
 import { PageHero } from "@/components/sections/PageHero";
 import { Section } from "@/components/sections/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -7,10 +15,11 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { GoldLine } from "@/components/ui/GoldLine";
-import { adventures } from "@/data/adventures";
+import { getAdventures } from "@/services/catalogue";
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Safety | Outskyz",
+  title: "Safety",
   description:
     "Our commitment to safety — certified guides, premium equipment, and rigorous protocols on every Outskyz adventure.",
   alternates: { canonical: "/safety" },
@@ -54,10 +63,7 @@ export default function SafetyPage() {
       <Section background="default" spacing="small">
         <Container>
           <Breadcrumb
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Safety" },
-            ]}
+            items={[{ label: "Home", href: "/" }, { label: "Safety" }]}
           />
         </Container>
       </Section>
@@ -75,15 +81,15 @@ export default function SafetyPage() {
               return (
                 <div
                   key={pillar.title}
-                  className="flex flex-col rounded-md border border-gold/20 bg-void/50 p-8 transition-all duration-300 hover:border-gold/40 hover:bg-void/80"
+                  className="border-gold/20 bg-void/50 hover:border-gold/40 hover:bg-void/80 flex flex-col rounded-md border p-8 transition-all duration-300"
                 >
-                  <div className="flex h-14 w-14 items-center justify-center rounded-sm border border-gold/40 bg-gold/5 text-gold">
+                  <div className="border-gold/40 bg-gold/5 text-gold flex h-14 w-14 items-center justify-center rounded-sm border">
                     <Icon className="h-6 w-6" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-6 font-display text-xl text-ivory">
+                  <h3 className="font-display text-ivory mt-6 text-xl">
                     {pillar.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-muted">
+                  <p className="text-muted mt-3 text-sm leading-relaxed">
                     {pillar.description}
                   </p>
                 </div>
@@ -94,54 +100,73 @@ export default function SafetyPage() {
       </Section>
 
       {/* Per-experience safety protocols — from existing adventure data */}
-      <Section background="dark" spacing="large">
-        <Container>
-          <SectionHeading
-            eyebrow="By Experience"
-            title="Safety Protocols Per Adventure"
-            description="Every experience carries its own precision safety procedures."
-            align="center"
-          />
-          <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {adventures.map((adventure) => (
-              <div
-                key={adventure.slug}
-                className="flex flex-col rounded-md border border-gold/20 bg-void/50 p-8"
-              >
-                <Badge className="mb-4 self-start">{adventure.categoryLabel}</Badge>
-                <h3 className="font-display text-xl text-ivory">{adventure.title}</h3>
-                <GoldLine className="mt-4" />
-                <ul className="mt-6 flex-1 space-y-3">
-                  {adventure.safety.map((item, index) => (
-                    <li key={index} className="flex items-start gap-3 text-sm text-ivory/70">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </Section>
+      <CatalogueBoundary label="Safety protocols">
+        <SafetyProtocols />
+      </CatalogueBoundary>
 
       {/* Final CTA */}
       <Section background="default" spacing="large">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl text-ivory sm:text-4xl">
+          <h2 className="font-display text-ivory text-3xl sm:text-4xl">
             Ready to fly with confidence?
           </h2>
-          <p className="mt-4 text-lg text-muted">
+          <p className="text-muted mt-4 text-lg">
             Book your adventure knowing {"you"} are in the safest hands.
           </p>
-          <a
-            href="/contact"
-            className="mt-8 inline-flex items-center justify-center rounded-sm bg-gold px-8 py-3.5 text-sm font-semibold uppercase tracking-widest text-black transition-all duration-300 hover:bg-gold-bright hover:shadow-[0_0_30px_rgba(212,175,55,0.35)]"
+          <Link
+            href="/packages"
+            className="bg-gold hover:bg-gold-bright mt-8 inline-flex items-center justify-center rounded-sm px-8 py-3.5 text-sm font-semibold tracking-widest text-black uppercase transition-all duration-300 hover:shadow-[0_0_30px_rgba(212,175,55,0.35)]"
           >
-            Book Now
-          </a>
+            Choose a Package
+          </Link>
         </div>
       </Section>
     </>
+  );
+}
+
+async function SafetyProtocols() {
+  const adventures = await getAdventures();
+  return (
+    <Section background="dark" spacing="large">
+      <Container>
+        <SectionHeading
+          eyebrow="By Experience"
+          title="Safety Protocols Per Adventure"
+          description="Every experience carries its own precision safety procedures."
+          align="center"
+        />
+        <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {adventures.map((adventure) => (
+            <div
+              key={adventure.slug}
+              className="border-gold/20 bg-void/50 flex flex-col rounded-md border p-8"
+            >
+              <Badge className="mb-4 self-start">
+                {adventure.categoryLabel}
+              </Badge>
+              <h3 className="font-display text-ivory text-xl">
+                {adventure.title}
+              </h3>
+              <GoldLine className="mt-4" />
+              <ul className="mt-6 flex-1 space-y-3">
+                {adventure.safety.map((item, index) => (
+                  <li
+                    key={index}
+                    className="text-ivory/70 flex items-start gap-3 text-sm"
+                  >
+                    <CheckCircle2
+                      className="text-gold mt-0.5 h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Container>
+    </Section>
   );
 }

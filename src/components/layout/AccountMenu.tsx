@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, LogOut, Package, Settings, User } from "lucide-react";
+import { ChevronDown, LogOut, Package, Settings } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/utils/cn";
 
@@ -10,7 +10,7 @@ import { cn } from "@/utils/cn";
  * Account control in the header.
  *
  * Signed out: a clear "Login" button.
- * Signed in: an avatar that opens a menu with Orders / Admin / Sign out.
+ * Signed in: an avatar that opens a menu with Packages / Admin / Sign out.
  *
  * Previously this was a bare icon that signed you straight out on click, with
  * no way to reach your orders.
@@ -47,7 +47,7 @@ export function AccountMenu() {
     return (
       <div
         aria-hidden="true"
-        className="h-10 w-10 animate-pulse rounded-sm border border-gold/25 bg-gold/5"
+        className="border-gold/25 bg-gold/5 hidden h-11 w-11 animate-pulse rounded-sm border md:block"
       />
     );
   }
@@ -57,7 +57,7 @@ export function AccountMenu() {
       <Link
         href="/login"
         aria-label="Sign in to your account"
-        className="hidden h-10 items-center justify-center rounded-sm border border-gold/40 px-5 text-xs font-semibold uppercase tracking-widest text-gold transition-colors hover:bg-gold/10 md:inline-flex"
+        className="border-gold/40 text-gold hover:bg-gold/10 hidden min-h-11 items-center justify-center rounded-sm border px-5 text-xs font-semibold tracking-widest uppercase transition-colors md:inline-flex"
       >
         {isConfigured ? "Login" : "Account"}
       </Link>
@@ -76,11 +76,11 @@ export function AccountMenu() {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Account menu for ${displayName}`}
-        className="flex h-10 items-center gap-2 rounded-sm border border-gold/40 pl-1.5 pr-3 text-gold transition-colors hover:bg-gold/10"
+        className="border-gold/40 text-gold hover:bg-gold/10 flex min-h-11 items-center gap-2 rounded-sm border pr-3 pl-1.5 transition-colors"
       >
         <span
           aria-hidden="true"
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-gold/15 font-display text-xs font-semibold text-gold"
+          className="bg-gold/15 font-display text-gold flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold"
         >
           {initial}
         </span>
@@ -97,34 +97,24 @@ export function AccountMenu() {
         <div
           role="menu"
           aria-label="Account"
-          className="absolute right-0 top-full z-50 mt-3 w-56 overflow-hidden rounded-sm border border-gold/25 bg-void/95 shadow-[0_8px_30px_rgba(0,0,0,0.6)] backdrop-blur-md"
+          className="border-gold/25 bg-void/95 absolute top-full right-0 z-50 mt-3 w-56 overflow-hidden rounded-sm border shadow-[0_8px_30px_rgba(0,0,0,0.6)] backdrop-blur-md"
         >
-          <div className="border-b border-gold/15 px-4 py-3">
-            <p className="truncate text-sm font-medium text-ivory">
+          <div className="border-gold/15 border-b px-4 py-3">
+            <p className="text-ivory truncate text-sm font-medium">
               {displayName}
             </p>
-            <p className="truncate text-xs text-muted">{user.email}</p>
+            <p className="text-muted truncate text-xs">{user.email}</p>
           </div>
 
           <div className="py-1.5">
             <Link
-              href="/orders"
+              href="/packages"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-3 px-4 py-2.5 text-sm text-ivory/80 transition-colors hover:bg-gold/10 hover:text-gold"
+              className="text-ivory/80 hover:bg-gold/10 hover:text-gold flex items-center gap-3 px-4 py-2.5 text-sm transition-colors"
             >
               <Package className="h-4 w-4" aria-hidden="true" />
-              My Orders
-            </Link>
-
-            <Link
-              href="/cart"
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-3 px-4 py-2.5 text-sm text-ivory/80 transition-colors hover:bg-gold/10 hover:text-gold"
-            >
-              <User className="h-4 w-4" aria-hidden="true" />
-              My Cart
+              Explore Packages
             </Link>
 
             {profile?.is_admin ? (
@@ -132,7 +122,7 @@ export function AccountMenu() {
                 href="/admin"
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 px-4 py-2.5 text-sm text-ivory/80 transition-colors hover:bg-gold/10 hover:text-gold"
+                className="text-ivory/80 hover:bg-gold/10 hover:text-gold flex items-center gap-3 px-4 py-2.5 text-sm transition-colors"
               >
                 <Settings className="h-4 w-4" aria-hidden="true" />
                 Admin Panel
@@ -140,7 +130,7 @@ export function AccountMenu() {
             ) : null}
           </div>
 
-          <div className="border-t border-gold/15 py-1.5">
+          <div className="border-gold/15 border-t py-1.5">
             <button
               type="button"
               role="menuitem"
@@ -148,7 +138,7 @@ export function AccountMenu() {
                 setOpen(false);
                 void signOut();
               }}
-              className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-ivory/80 transition-colors hover:bg-red-500/10 hover:text-red-400"
+              className="text-ivory/80 flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors hover:bg-red-500/10 hover:text-red-400"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Sign Out

@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { PageHero } from "@/components/sections/PageHero";
 import { Section } from "@/components/sections/Section";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Container } from "@/components/ui/Container";
 import { siteConfig } from "@/config/site";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Outskyz",
-  description:
-    "How Outskyz collects, uses, and protects your personal information.",
-  alternates: { canonical: "/privacy-policy" },
-};
+export const metadata = pageMetadata(
+  "Privacy Policy",
+  "How Outskyz collects, uses, and protects your personal information.",
+  "/privacy-policy",
+);
 
 const sections = [
   {
@@ -31,7 +30,7 @@ const sections = [
     title: "3. Data Sharing",
     body: [
       "We only share the information needed to deliver your experience — for example, with local operators who run the specific adventure you booked.",
-      "Payment information is processed by our payment provider and is never stored on our servers.",
+      "This website has no payment portal. Our team discusses payment arrangements with you through WhatsApp. Do not enter card details or banking passwords in an enquiry.",
     ],
   },
   {
@@ -71,10 +70,7 @@ export default function PrivacyPolicyPage() {
       <Section background="default" spacing="small">
         <Container>
           <Breadcrumb
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Privacy Policy" },
-            ]}
+            items={[{ label: "Home", href: "/" }, { label: "Privacy Policy" }]}
           />
         </Container>
       </Section>
@@ -82,18 +78,24 @@ export default function PrivacyPolicyPage() {
       <Section background="default" spacing="large">
         <Container>
           <div className="mx-auto max-w-3xl space-y-10">
-            <p className="text-sm text-muted">
-              Last updated: {new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}. This policy applies to the Outskyz website ({siteConfig.url}).
+            <p className="text-muted text-sm">
+              Last updated:{" "}
+              {new Date().toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+              . This policy applies to the Outskyz website ({siteConfig.url}).
             </p>
             {sections.map((section) => (
               <div key={section.title}>
-                <h2 className="font-display text-xl text-ivory">
+                <h2 className="font-display text-ivory text-xl">
                   {section.title}
                 </h2>
                 {section.body.map((paragraph, index) => (
                   <p
                     key={index}
-                    className="mt-3 text-sm leading-relaxed text-muted"
+                    className="text-muted mt-3 text-sm leading-relaxed"
                   >
                     {paragraph}
                   </p>

@@ -6,13 +6,15 @@ import { WhyOutskyzSection } from "@/components/sections/WhyOutskyzSection";
 import { DestinationsSection } from "@/components/sections/DestinationsSection";
 import { PackagesSection } from "@/components/sections/PackagesSection";
 import { FoundersSection } from "@/components/sections/FoundersSection";
-import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
 import { GallerySection } from "@/components/sections/GallerySection";
 import { FinalCtaSection } from "@/components/sections/FinalCtaSection";
 import { siteConfig } from "@/config/site";
+import { CatalogueBoundary } from "@/components/sections/CatalogueBoundary";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Outskyz | Premium Adventure Experiences",
+  title: { absolute: "Outskyz | Premium Adventure Experiences" },
   description:
     "Discover unforgettable adventures, destinations and experiences with Outskyz.",
   alternates: {
@@ -42,7 +44,9 @@ const organizationStructuredData = {
     "@type": "PostalAddress",
     addressLocality: siteConfig.contact.address,
   },
-  sameAs: [siteConfig.socials.instagram, siteConfig.socials.youtube],
+  sameAs: [siteConfig.socials.instagram, siteConfig.socials.youtube].filter(
+    Boolean,
+  ),
 };
 
 export default function Home() {
@@ -56,13 +60,20 @@ export default function Home() {
       />
       <HeroSection />
       <JourneyIntro />
-      <AdventuresSection />
+      <CatalogueBoundary label="Packages">
+        <PackagesSection />
+      </CatalogueBoundary>
+      <CatalogueBoundary label="Adventures">
+        <AdventuresSection limit={3} />
+      </CatalogueBoundary>
       <WhyOutskyzSection />
-      <DestinationsSection animate="fade-up" animateDelay={100} />
-      <PackagesSection animate="fade-up" animateDelay={200} />
+      <CatalogueBoundary label="Destinations">
+        <DestinationsSection animate="fade-up" animateDelay={100} />
+      </CatalogueBoundary>
       <FoundersSection animate="fade-up" animateDelay={100} />
-      <TestimonialsSection animate="scale-in" animateDelay={100} />
-      <GallerySection animate="fade-up" animateDelay={200} />
+      <CatalogueBoundary label="Gallery photos">
+        <GallerySection animate="fade-up" animateDelay={200} />
+      </CatalogueBoundary>
       <FinalCtaSection />
     </>
   );

@@ -16,6 +16,7 @@ export function DocumentaryReel() {
   const [activeClip, setActiveClip] = useState(0);
   /** True once the visitor (or an eligible auto-start) begins the reel. */
   const [running, setRunning] = useState(false);
+  const [preloadFor, setPreloadFor] = useState<string | null>(null);
   /** True after every documentary clip has errored at least once. */
   const [usingFallback, setUsingFallback] = useState(false);
   /** True when even the local fallback clip failed to play. */
@@ -59,7 +60,8 @@ export function DocumentaryReel() {
       }
     ).connection;
     if (conn?.saveData) return;
-    if (conn?.effectiveType && /^(slow-)?2g$|^3g$/.test(conn.effectiveType)) return;
+    if (conn?.effectiveType && /^(slow-)?2g$|^3g$/.test(conn.effectiveType))
+      return;
     if (window.innerWidth < 768) return;
 
     // Defer out of the effect body (same pattern as LazyVideoTile) so the
@@ -155,6 +157,16 @@ export function DocumentaryReel() {
             preload="auto"
             poster={resources.sky.heroPoster}
             tabIndex={-1}
+            onTimeUpdate={(event) => {
+              const video = event.currentTarget;
+              if (
+                Number.isFinite(video.duration) &&
+                video.duration > 0 &&
+                video.duration - video.currentTime <= 8
+              ) {
+                setPreloadFor(source);
+              }
+            }}
             onEnded={handleEnded}
             onPlaying={handlePlaying}
             onCanPlay={handleCanPlay}
@@ -168,15 +180,18 @@ export function DocumentaryReel() {
         {/* PRESENTATION: scrims + grain. Static gradients keep the headline
             legible against any frame; the grain is a tiny tiled SVG at very
             low opacity — no canvas, no per-frame cost. */}
-        <div className="absolute inset-0 bg-gradient-to-r from-void/90 via-void/45 to-void/5" />
-        <div className="absolute inset-0 bg-gradient-to-t from-void/70 via-transparent to-[#061b35]/20" />
+        <div className="from-void/90 via-void/45 to-void/5 absolute inset-0 bg-gradient-to-r" />
+        <div className="from-void/70 absolute inset-0 bg-gradient-to-t via-transparent to-[#061b35]/20" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_45%,transparent_55%,rgba(2,10,20,0.55)_100%)]" />
         <div className="reel-grain absolute inset-0 opacity-[0.07]" />
 
-        {/* Preload ONLY the next documentary clip while the current one plays, so
+        {/* Preload the next clip only near the end of the current chapter, so
             the hand-off between clips has no buffering gap. Kept offscreen so
             the browser still fetches its byte ranges. */}
-        {running && !usingFallback && !fallbackFailed ? (
+        {running &&
+        preloadFor === source &&
+        !usingFallback &&
+        !fallbackFailed ? (
           <video
             key={`prefetch-${clips[nextClipIndex]}`}
             src={clips[nextClipIndex]}
@@ -194,15 +209,15 @@ export function DocumentaryReel() {
           same single-<video> hand-off as natural `ended` advancement. */}
       {running && !fallbackFailed && !usingFallback && !playbackRefused ? (
         <div className="absolute bottom-24 left-6 z-20 sm:bottom-8 sm:left-8 lg:left-12">
-          <p className="text-[0.6rem] font-semibold uppercase tracking-[0.32em] text-gold/90">
+          <p className="text-gold/90 text-[0.6rem] font-semibold tracking-[0.32em] uppercase">
             The Outskyz film
           </p>
           <p
             aria-live="polite"
-            className="mt-2 font-display text-sm tracking-[0.2em] text-ivory/85"
+            className="font-display text-ivory/85 mt-2 text-sm tracking-[0.2em]"
           >
             {String(currentChapter + 1).padStart(2, "0")}
-            <span className="mx-2 text-ivory/35">/</span>
+            <span className="text-ivory/35 mx-2">/</span>
             <span className="text-ivory/50">
               {String(clips.length).padStart(2, "0")}
             </span>
@@ -226,8 +241,8 @@ export function DocumentaryReel() {
                   aria-hidden="true"
                   className={
                     index === currentChapter
-                      ? "h-[2px] w-8 bg-gold shadow-[0_0_12px_rgba(212,175,55,0.7)]"
-                      : "h-px w-5 bg-ivory/30 transition-all duration-300 group-hover:w-7 group-hover:bg-gold/70"
+                      ? "bg-gold h-[2px] w-8 shadow-[0_0_12px_rgba(212,175,55,0.7)]"
+                      : "bg-ivory/30 group-hover:bg-gold/70 h-px w-5 transition-all duration-300 group-hover:w-7"
                   }
                 />
               </button>
@@ -250,16 +265,24 @@ export function DocumentaryReel() {
             setRunning(true);
             // If the player is already mounted (autoplay-refusal path), the
             // click's transient activation lets play() start right away.
-            window.setTimeout(() => videoRef.current?.play().catch(() => {}), 0);
+            window.setTimeout(
+              () => videoRef.current?.play().catch(() => {}),
+              0,
+            );
           }}
-          className="group absolute bottom-24 left-6 z-20 flex items-center gap-3 rounded-full border border-gold/50 bg-void/70 px-4 py-3 backdrop-blur-sm transition-all duration-300 hover:border-gold hover:bg-gold/15 sm:bottom-8 sm:left-8 lg:left-12"
+          className="group border-gold/50 bg-void/70 hover:border-gold hover:bg-gold/15 absolute bottom-24 left-6 z-20 flex items-center gap-3 rounded-full border px-4 py-3 backdrop-blur-sm transition-all duration-300 sm:bottom-8 sm:left-8 lg:left-12"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-gold/70 text-gold transition-colors duration-300 group-hover:bg-gold group-hover:text-black">
-            <svg viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 h-4 w-4" aria-hidden="true">
+          <span className="border-gold/70 text-gold group-hover:bg-gold flex h-9 w-9 items-center justify-center rounded-full border transition-colors duration-300 group-hover:text-black">
+            <svg
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="ml-0.5 h-4 w-4"
+              aria-hidden="true"
+            >
               <path d="M8 5v14l11-7z" />
             </svg>
           </span>
-          <span className="text-[0.65rem] font-semibold uppercase tracking-[0.28em] text-ivory/85">
+          <span className="text-ivory/85 text-[0.65rem] font-semibold tracking-[0.28em] uppercase">
             Play documentary
           </span>
         </button>

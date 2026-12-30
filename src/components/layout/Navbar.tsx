@@ -1,14 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/NavigationLink";
 import { usePathname } from "next/navigation";
 import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/utils/cn";
 import { siteConfig } from "@/config/site";
 import { adventures } from "@/data/adventures";
-import { destinations } from "@/data/destinations";
 import { images } from "@/config/images";
 
 interface NavbarProps {
@@ -215,11 +214,8 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
       href: "/destinations",
       columns: [
         {
-          heading: "Where we fly",
-          links: destinations.map((destination) => ({
-            label: `${destination.name} — ${destination.country}`,
-            href: `/destinations/${destination.slug}`,
-          })),
+          heading: "Plan your journey",
+          links: siteConfig.navigation.destinations,
         },
         {
           heading: "Start here",
@@ -232,13 +228,13 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
       ],
       footnote: { label: "Explore every destination", href: "/destinations" },
       preview: {
-        src: destinations[0]?.image ?? images.russia,
-        alt: destinations[0]?.name ?? "Russia",
+        src: images.travel,
+        alt: "Explore destinations",
       },
     },
     { label: "Packages", href: "/packages" },
     {
-      label: "Services",
+      label: "Aerial Shows",
       href: "/services",
       directLink: true,
       columns: [
@@ -281,12 +277,11 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
     },
   ];
 
-
   return (
     <nav
       ref={navRef}
       aria-label="Main"
-      className="hidden lg:block"
+      className="hidden xl:block"
       onPointerEnter={(event) => {
         if (event.pointerType !== "touch") cancelPendingClose();
       }}
@@ -298,7 +293,9 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
         {navItems.map((item) => {
           const isOpen = openMenu === item.label;
           const isCurrent =
-            item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+            item.href === "/"
+              ? pathname === "/"
+              : pathname.startsWith(item.href);
           const trigger = cn(
             "relative flex items-center gap-1.5 rounded-sm px-3.5 py-2.5 text-xs font-medium uppercase tracking-widest transition-colors duration-300",
             "after:absolute after:left-3.5 after:right-3.5 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-500 after:ease-[cubic-bezier(0.16,1,0.3,1)]",
@@ -322,7 +319,9 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
               onBlur={(event) => {
                 // Only close once focus has actually left this item's subtree
                 // (which includes the panel that hangs off it).
-                if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+                if (
+                  !event.currentTarget.contains(event.relatedTarget as Node)
+                ) {
                   closeAll();
                 }
               }}
@@ -349,7 +348,7 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
                         setPinnedMenu(item.label);
                       }
                     }}
-                    className="flex h-9 w-7 items-center justify-center rounded-sm text-ivory/75 transition-colors hover:bg-gold/10 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                    className="text-ivory/75 hover:bg-gold/10 hover:text-gold focus-visible:outline-gold flex h-9 w-7 items-center justify-center rounded-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   >
                     <ChevronDown
                       className={cn(
@@ -396,7 +395,6 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
                 </Link>
               )}
 
-
               {item.columns ? (
                 <div
                   id={panelId(item.label)}
@@ -406,15 +404,15 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
                   {/* Opaque on purpose: at 96% the hero photograph read
                       straight through the panel, so the menu looked broken
                       wherever it overlapped bright footage. */}
-                  <div className="mega-surface mx-auto w-full max-w-[68rem] overflow-hidden rounded-md border border-gold/20 bg-gradient-to-b from-[#0a1c30] to-[#04101f] shadow-[0_36px_90px_rgba(0,0,0,0.7)]">
+                  <div className="mega-surface border-gold/20 mx-auto w-full max-w-[68rem] overflow-hidden rounded-md border bg-gradient-to-b from-[#0a1c30] to-[#04101f] shadow-[0_36px_90px_rgba(0,0,0,0.7)]">
                     <div className="flex">
                       <div className="grid flex-1 grid-cols-2 gap-x-10 gap-y-6 p-8">
                         {item.columns.map((column) => (
                           <div key={column.heading}>
-                            <p className="mega-label mb-4 flex items-center gap-2.5 text-[0.6rem] font-semibold uppercase tracking-[0.3em] text-gold/90">
+                            <p className="mega-label text-gold/90 mb-4 flex items-center gap-2.5 text-[0.6rem] font-semibold tracking-[0.3em] uppercase">
                               <span
                                 aria-hidden="true"
-                                className="h-px w-5 bg-gold/50"
+                                className="bg-gold/50 h-px w-5"
                               />
                               {column.heading}
                             </p>
@@ -432,12 +430,12 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
                                   <Link
                                     href={link.href}
                                     onClick={closeAll}
-                                    className="group/link flex items-center justify-between gap-3 py-2 text-sm text-ivory/70 transition-colors duration-200 hover:text-gold"
+                                    className="group/link text-ivory/70 hover:text-gold flex items-center justify-between gap-3 py-2 text-sm transition-colors duration-200"
                                   >
                                     <span className="flex items-center gap-2">
                                       <span
                                         aria-hidden="true"
-                                        className="h-px w-0 bg-gold transition-all duration-300 group-hover/link:w-3"
+                                        className="bg-gold h-px w-0 transition-all duration-300 group-hover/link:w-3"
                                       />
                                       {link.label}
                                     </span>
@@ -454,8 +452,8 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
                       </div>
 
                       {item.preview && revealedPreviews.has(item.label) ? (
-                        <div className="mega-item w-52 shrink-0 border-l border-gold/15 p-6">
-                          <div className="relative aspect-[3/4] overflow-hidden rounded-sm bg-coal">
+                        <div className="mega-item border-gold/15 w-52 shrink-0 border-l p-6">
+                          <div className="bg-coal relative aspect-[3/4] overflow-hidden rounded-sm">
                             <Image
                               src={item.preview.src}
                               alt={item.preview.alt}
@@ -465,10 +463,10 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
                             />
                             <div
                               aria-hidden="true"
-                              className="absolute inset-0 bg-gradient-to-t from-void/80 via-transparent to-transparent"
+                              className="from-void/80 absolute inset-0 bg-gradient-to-t via-transparent to-transparent"
                             />
                           </div>
-                          <p className="mt-3 text-[0.6rem] font-semibold uppercase tracking-[0.25em] text-ivory/50">
+                          <p className="text-ivory/50 mt-3 text-[0.6rem] font-semibold tracking-[0.25em] uppercase">
                             {item.preview.alt}
                           </p>
                         </div>
@@ -479,10 +477,13 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
                       <Link
                         href={item.footnote.href}
                         onClick={closeAll}
-                        className="flex items-center justify-between border-t border-gold/15 bg-gold/[0.05] px-8 py-4 text-[0.7rem] font-semibold uppercase tracking-[0.25em] text-gold transition-colors duration-300 hover:bg-gold/10"
+                        className="border-gold/15 bg-gold/[0.05] text-gold hover:bg-gold/10 flex items-center justify-between border-t px-8 py-4 text-[0.7rem] font-semibold tracking-[0.25em] uppercase transition-colors duration-300"
                       >
                         {item.footnote.label}
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        <ArrowRight
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
                       </Link>
                     ) : null}
                   </div>

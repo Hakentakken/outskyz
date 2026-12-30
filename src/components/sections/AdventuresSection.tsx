@@ -1,14 +1,13 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Section } from "@/components/sections/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
-import { adventures } from "@/data/homepage";
+import { getAdventures } from "@/services/catalogue";
 
-type AnimationType = "fade-up" | "fade-in" | "scale-in" | "slide-left" | "slide-right" | "none";
+type AnimationType =
+  "fade-up" | "fade-in" | "scale-in" | "slide-left" | "slide-right" | "none";
 
 /**
  * Section 2 - Featured Adventures.
@@ -24,9 +23,19 @@ type AnimationType = "fade-up" | "fade-in" | "scale-in" | "slide-left" | "slide-
  * transition utility placed on the *same* element would be dead. The wrapper
  * animates; the inner card keeps the hover choreography.
  */
-export function AdventuresSection({ animate, animateDelay }: { animate?: AnimationType; animateDelay?: number } = {}) {
+export async function AdventuresSection({
+  animate,
+  animateDelay,
+  limit,
+}: { animate?: AnimationType; animateDelay?: number; limit?: number } = {}) {
+  const adventures = await getAdventures();
   return (
-    <Section background="default" spacing="large" animate={animate} animateDelay={animateDelay}>
+    <Section
+      background="default"
+      spacing="large"
+      animate={animate}
+      animateDelay={animateDelay}
+    >
       <SectionHeading
         eyebrow="Adventures"
         title="Experiences That Push Your Limits"
@@ -34,16 +43,16 @@ export function AdventuresSection({ animate, animateDelay }: { animate?: Animati
       />
 
       <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {adventures.map((adventure, index) => {
+        {adventures.slice(0, limit).map((adventure, index) => {
           const Icon = adventure.icon;
           return (
             <Reveal
-              key={adventure.id}
+              key={adventure.slug}
               as="article"
               delay={Math.min(index, 5) * 80}
               className="group"
             >
-              <div className="img-cinematic relative aspect-[4/5] overflow-hidden rounded-md border border-gold/30 bg-void/60 transition-all duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-[0_6px_32px_rgba(212,175,55,0.08)]">
+              <div className="img-cinematic border-gold/30 bg-void/60 hover:border-gold/50 relative overflow-hidden rounded-md border transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_6px_32px_rgba(212,175,55,0.08)]">
                 <Image
                   src={adventure.image}
                   alt={adventure.title}
@@ -52,27 +61,30 @@ export function AdventuresSection({ animate, animateDelay }: { animate?: Animati
                   className="object-cover"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-void via-void/20 to-transparent" />
+                <div className="from-void via-void/20 absolute inset-0 bg-gradient-to-t to-transparent" />
 
-                <span className="absolute left-5 top-5 font-display text-3xl text-gold/80">
+                <span className="font-display text-gold/80 absolute top-5 left-5 text-3xl">
                   {adventure.number}
                 </span>
 
-                <span className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-sm border border-gold/30 bg-void/50 text-gold backdrop-blur-sm">
+                <span className="border-gold/30 bg-void/50 text-gold absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-sm border backdrop-blur-sm">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
 
-                <div className="absolute inset-x-0 bottom-0 p-6">
-                  <span aria-hidden="true" className="cine-line block h-px w-full bg-ivory/10" />
-                  <h3 className="mt-4 font-display text-2xl text-ivory leading-tight">
+                <div className="bg-void relative mt-48 p-6">
+                  <span
+                    aria-hidden="true"
+                    className="cine-line bg-ivory/10 block h-px w-full"
+                  />
+                  <h3 className="font-display text-ivory mt-4 text-2xl leading-tight">
                     {adventure.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ivory/65">
+                  <p className="text-ivory/65 mt-2 text-sm leading-relaxed">
                     {adventure.description}
                   </p>
                   <Link
-                    href={"/adventures/" + adventure.id}
-                    className="mt-4 inline-flex min-h-[44px] items-center gap-2 py-2 text-xs font-semibold uppercase tracking-widest text-gold transition-colors hover:text-gold-bright"
+                    href={"/adventures/" + adventure.slug}
+                    className="text-gold hover:text-gold-bright mt-4 inline-flex min-h-[44px] items-center gap-2 py-2 text-xs font-semibold tracking-widest uppercase transition-colors"
                   >
                     Discover
                     <ArrowUpRight
@@ -82,7 +94,7 @@ export function AdventuresSection({ animate, animateDelay }: { animate?: Animati
                   </Link>
                   <div
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 bottom-2 h-px bg-gradient-to-r from-transparent via-gold/40 to-transparent"
+                    className="via-gold/40 absolute inset-x-0 bottom-0 bottom-2 h-px bg-gradient-to-r from-transparent to-transparent"
                   />
                 </div>
               </div>
@@ -90,6 +102,12 @@ export function AdventuresSection({ animate, animateDelay }: { animate?: Animati
           );
         })}
       </div>
+      <Link
+        href="/adventures"
+        className="text-gold mt-8 inline-flex min-h-11 items-center underline underline-offset-4"
+      >
+        Explore all adventures
+      </Link>
     </Section>
   );
 }

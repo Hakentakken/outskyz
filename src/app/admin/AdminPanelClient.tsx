@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { LeadsPanel } from "@/components/admin/LeadsPanel";
 import { Plus, Edit, Trash2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { loadBrowserSupabaseClient } from "@/lib/supabase/client";
@@ -21,7 +22,14 @@ import { destinations } from "@/data/destinations";
 import { packages } from "@/data/packages";
 import { galleryImages, type DbGalleryImage } from "@/data/gallery";
 
-type Tab = "prices" | "adventures" | "destinations" | "packages" | "gallery" | "orders";
+type Tab =
+  | "prices"
+  | "adventures"
+  | "destinations"
+  | "packages"
+  | "gallery"
+  | "orders"
+  | "leads";
 
 interface DbDestination {
   id: string;
@@ -85,7 +93,10 @@ export default function AdminPanelClient() {
         supabase.from("destinations").select("*").order("created_at"),
         supabase.from("packages").select("*").order("created_at"),
         supabase.from("gallery_images").select("*").order("created_at"),
-        supabase.from("orders").select("*").order("created_at", { ascending: false }),
+        supabase
+          .from("orders")
+          .select("*")
+          .order("created_at", { ascending: false }),
       ]);
 
       if (!advRes.error) setDbAdventures(advRes.data as DbAdventure[]);
@@ -96,7 +107,7 @@ export default function AdminPanelClient() {
     };
     fetchData();
   }, [isAdmin]);
-    const syncAdventures = async () => {
+  const syncAdventures = async () => {
     setSaving(true);
     setMessage(null);
     const supabase = await loadBrowserSupabaseClient();
@@ -118,7 +129,10 @@ export default function AdminPanelClient() {
     });
 
     for (const adventure of adventures) {
-      const saved = priceMap.get(adventure.slug) ?? { price: 299, currency: "INR" };
+      const saved = priceMap.get(adventure.slug) ?? {
+        price: 299,
+        currency: "INR",
+      };
       const { error } = await supabase.from("adventures").upsert(
         {
           slug: adventure.slug,
@@ -204,7 +218,7 @@ export default function AdminPanelClient() {
       setMessage(`Error: ${error.message}`);
     }
   };
-    const syncDestinations = async () => {
+  const syncDestinations = async () => {
     setSaving(true);
     setMessage(null);
     const supabase = await loadBrowserSupabaseClient();
@@ -300,11 +314,16 @@ export default function AdminPanelClient() {
     setMessage("Gallery synced successfully!");
     setSaving(false);
   };
-    const updateAdventurePrice = async (id: string, price: number) => {
+  const updateAdventurePrice = async (id: string, price: number) => {
     const supabase = await loadBrowserSupabaseClient();
-    const { error } = await supabase.from("adventures").update({ price }).eq("id", id);
+    const { error } = await supabase
+      .from("adventures")
+      .update({ price })
+      .eq("id", id);
     if (!error) {
-      setDbAdventures((prev) => prev.map((a) => (a.id === id ? { ...a, price } : a)));
+      setDbAdventures((prev) =>
+        prev.map((a) => (a.id === id ? { ...a, price } : a)),
+      );
       setMessage("Price updated!");
     } else {
       setMessage(`Error: ${error.message}`);
@@ -313,9 +332,14 @@ export default function AdminPanelClient() {
 
   const updatePackagePrice = async (id: string, price: number) => {
     const supabase = await loadBrowserSupabaseClient();
-    const { error } = await supabase.from("packages").update({ price }).eq("id", id);
+    const { error } = await supabase
+      .from("packages")
+      .update({ price })
+      .eq("id", id);
     if (!error) {
-      setDbPackages((prev) => prev.map((p) => (p.id === id ? { ...p, price } : p)));
+      setDbPackages((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, price } : p)),
+      );
       setMessage("Price updated!");
     } else {
       setMessage(`Error: ${error.message}`);
@@ -324,30 +348,48 @@ export default function AdminPanelClient() {
 
   const toggleAdventureActive = async (id: string, isActive: boolean) => {
     const supabase = await loadBrowserSupabaseClient();
-    const { error } = await supabase.from("adventures").update({ is_active: isActive }).eq("id", id);
+    const { error } = await supabase
+      .from("adventures")
+      .update({ is_active: isActive })
+      .eq("id", id);
     if (!error) {
-      setDbAdventures((prev) => prev.map((a) => (a.id === id ? { ...a, is_active: isActive } : a)));
+      setDbAdventures((prev) =>
+        prev.map((a) => (a.id === id ? { ...a, is_active: isActive } : a)),
+      );
     }
   };
 
   const toggleGalleryActive = async (id: string, isActive: boolean) => {
     const supabase = await loadBrowserSupabaseClient();
-    const { error } = await supabase.from("gallery_images").update({ is_active: isActive }).eq("id", id);
+    const { error } = await supabase
+      .from("gallery_images")
+      .update({ is_active: isActive })
+      .eq("id", id);
     if (!error) {
-      setDbGallery((prev) => prev.map((g) => (g.id === id ? { ...g, is_active: isActive } : g)));
+      setDbGallery((prev) =>
+        prev.map((g) => (g.id === id ? { ...g, is_active: isActive } : g)),
+      );
     }
   };
 
   const deleteGalleryImage = async (id: string) => {
     const supabase = await loadBrowserSupabaseClient();
-    const { error } = await supabase.from("gallery_images").delete().eq("id", id);
+    const { error } = await supabase
+      .from("gallery_images")
+      .delete()
+      .eq("id", id);
     if (!error) {
       setDbGallery((prev) => prev.filter((g) => g.id !== id));
       setMessage("Image deleted!");
     }
   };
 
-  const addGalleryImage = async (src: string, alt: string, category: string, categoryLabel: string) => {
+  const addGalleryImage = async (
+    src: string,
+    alt: string,
+    category: string,
+    categoryLabel: string,
+  ) => {
     const supabase = await loadBrowserSupabaseClient();
     const { error } = await supabase.from("gallery_images").insert({
       src,
@@ -367,9 +409,14 @@ export default function AdminPanelClient() {
 
   const updateOrderStatus = async (id: string, status: string) => {
     const supabase = await loadBrowserSupabaseClient();
-    const { error } = await supabase.from("orders").update({ status }).eq("id", id);
+    const { error } = await supabase
+      .from("orders")
+      .update({ status })
+      .eq("id", id);
     if (!error) {
-      setDbOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
+      setDbOrders((prev) =>
+        prev.map((o) => (o.id === id ? { ...o, status } : o)),
+      );
       setMessage("Order status updated!");
     } else {
       setMessage(`Error: ${error.message}`);
@@ -391,13 +438,14 @@ export default function AdminPanelClient() {
     }
     setSaving(false);
   };
-    const tabs: { id: Tab; label: string }[] = [
+  const tabs: { id: Tab; label: string }[] = [
     { id: "prices", label: "Prices" },
     { id: "adventures", label: "Adventures" },
     { id: "destinations", label: "Destinations" },
     { id: "packages", label: "Packages" },
     { id: "gallery", label: "Gallery" },
     { id: "orders", label: "Orders" },
+    { id: "leads", label: "Inbox" },
   ];
 
   // The server already redirected anonymous visitors and non-admins before this
@@ -405,7 +453,7 @@ export default function AdminPanelClient() {
   // revoked mid-visit. Never call router.replace() during render.
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-muted">
+      <div className="text-muted flex min-h-screen items-center justify-center">
         Loading...
       </div>
     );
@@ -413,7 +461,7 @@ export default function AdminPanelClient() {
 
   if (!user) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-muted">
+      <div className="text-muted flex min-h-screen items-center justify-center">
         Redirecting to sign in…
       </div>
     );
@@ -427,12 +475,12 @@ export default function AdminPanelClient() {
       <Section background="default" spacing="large">
         <Container>
           <div className="mx-auto max-w-xl rounded-md border border-red-500/40 bg-red-500/10 p-6 text-center">
-            <h2 className="font-display text-xl text-ivory">
+            <h2 className="font-display text-ivory text-xl">
               Access Restricted
             </h2>
-            <p className="mt-2 text-sm text-muted">
-              This area is for administrators only (signed in as{" "}
-              {user?.email}). Your account does not have admin privileges.
+            <p className="text-muted mt-2 text-sm">
+              This area is for administrators only (signed in as {user?.email}).
+              Your account does not have admin privileges.
             </p>
           </div>
         </Container>
@@ -451,8 +499,8 @@ export default function AdminPanelClient() {
         <Container>
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="font-display text-2xl text-ivory">Dashboard</h2>
-              <p className="mt-1 text-sm text-muted">
+              <h2 className="font-display text-ivory text-2xl">Dashboard</h2>
+              <p className="text-muted mt-1 text-sm">
                 Signed in as {profile?.email} ({isAdmin ? "Admin" : "User"})
               </p>
             </div>
@@ -462,7 +510,7 @@ export default function AdminPanelClient() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-sm border px-4 py-2 text-xs font-semibold uppercase tracking-widest transition-all duration-300 ${
+                  className={`rounded-sm border px-4 py-2 text-xs font-semibold tracking-widest uppercase transition-all duration-300 ${
                     activeTab === tab.id
                       ? "border-gold bg-gold text-black"
                       : "border-gold/30 text-ivory/60 hover:border-gold/60 hover:text-ivory"
@@ -475,58 +523,91 @@ export default function AdminPanelClient() {
           </div>
 
           {message && (
-            <div className="mb-6 rounded-sm border border-gold/40 bg-gold/10 p-4 text-sm text-gold">
+            <div className="border-gold/40 bg-gold/10 text-gold mb-6 rounded-sm border p-4 text-sm">
               {message}
             </div>
           )}
 
           <GoldLine className="mb-10" />
-                    {/* PRICES TAB */}
+          {/* PRICES TAB */}
           {activeTab === "prices" && (
             <div className="space-y-8">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl text-ivory">Adventure Prices</h3>
+                <h3 className="font-display text-ivory text-xl">
+                  Adventure Prices
+                </h3>
                 <button
                   type="button"
                   onClick={syncAdventures}
                   disabled={saving}
-                  className="rounded-sm border border-gold/40 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gold transition-colors hover:bg-gold/10 disabled:opacity-50"
+                  className="border-gold/40 text-gold hover:bg-gold/10 rounded-sm border px-4 py-2 text-xs font-semibold tracking-widest uppercase transition-colors disabled:opacity-50"
                 >
                   {saving ? "Syncing..." : "Sync Adventures"}
                 </button>
               </div>
-              <div className="overflow-x-auto rounded-md border border-gold/20">
+              <div className="border-gold/20 overflow-x-auto rounded-md border">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-gold/20 bg-coal/50">
+                  <thead className="border-gold/20 bg-coal/50 border-b">
                     <tr>
-                      <th className="px-4 py-3 text-xs uppercase tracking-widest text-gold">Adventure</th>
-                      <th className="px-4 py-3 text-xs uppercase tracking-widest text-gold">Category</th>
-                      <th className="px-4 py-3 text-xs uppercase tracking-widest text-gold">Location</th>
-                      <th className="px-4 py-3 text-xs uppercase tracking-widest text-gold">Rate</th>
-                      <th className="px-4 py-3 text-xs uppercase tracking-widest text-gold">Status</th>
+                      <th className="text-gold px-4 py-3 text-xs tracking-widest uppercase">
+                        Adventure
+                      </th>
+                      <th className="text-gold px-4 py-3 text-xs tracking-widest uppercase">
+                        Category
+                      </th>
+                      <th className="text-gold px-4 py-3 text-xs tracking-widest uppercase">
+                        Location
+                      </th>
+                      <th className="text-gold px-4 py-3 text-xs tracking-widest uppercase">
+                        Rate
+                      </th>
+                      <th className="text-gold px-4 py-3 text-xs tracking-widest uppercase">
+                        Status
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {dbAdventures.map((adventure) => (
-                      <tr key={adventure.id} className="border-b border-gold/10 last:border-0">
-                        <td className="px-4 py-3 text-ivory">{adventure.title}</td>
-                        <td className="px-4 py-3 text-muted">{adventure.category ?? adventure.location ?? adventure.slug}</td>
-                        <td className="px-4 py-3 text-muted">{adventure.location ?? adventure.slug}</td>
+                      <tr
+                        key={adventure.id}
+                        className="border-gold/10 border-b last:border-0"
+                      >
+                        <td className="text-ivory px-4 py-3">
+                          {adventure.title}
+                        </td>
+                        <td className="text-muted px-4 py-3">
+                          {adventure.category ??
+                            adventure.location ??
+                            adventure.slug}
+                        </td>
+                        <td className="text-muted px-4 py-3">
+                          {adventure.location ?? adventure.slug}
+                        </td>
                         <td className="px-4 py-3">
                           <input
                             type="number"
                             min="0"
                             step="0.01"
                             defaultValue={Number(adventure.price ?? 0)}
-                            onBlur={(e) => updateAdventurePrice(adventure.id, parseFloat(e.target.value) || 0)}
-                            className="w-28 rounded-sm border border-gold/25 bg-coal/50 px-3 py-1.5 text-sm text-ivory focus:border-gold focus:outline-none"
+                            onBlur={(e) =>
+                              updateAdventurePrice(
+                                adventure.id,
+                                parseFloat(e.target.value) || 0,
+                              )
+                            }
+                            className="border-gold/25 bg-coal/50 text-ivory focus:border-gold w-28 rounded-sm border px-3 py-1.5 text-sm focus:outline-none"
                           />
                         </td>
                         <td className="px-4 py-3">
                           <button
                             type="button"
-                            onClick={() => toggleAdventureActive(adventure.id, !adventure.is_active)}
-                            className={`rounded-sm px-3 py-1 text-xs font-semibold uppercase tracking-widest ${adventure.is_active ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"}`}
+                            onClick={() =>
+                              toggleAdventureActive(
+                                adventure.id,
+                                !adventure.is_active,
+                              )
+                            }
+                            className={`rounded-sm px-3 py-1 text-xs font-semibold tracking-widest uppercase ${adventure.is_active ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"}`}
                           >
                             {adventure.is_active ? "Active" : "Inactive"}
                           </button>
@@ -539,40 +620,58 @@ export default function AdminPanelClient() {
 
               {/* Package Prices */}
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl text-ivory">Package Prices</h3>
+                <h3 className="font-display text-ivory text-xl">
+                  Package Prices
+                </h3>
                 <button
                   type="button"
                   onClick={syncPackages}
                   disabled={saving}
-                  className="rounded-sm border border-gold/40 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gold transition-colors hover:bg-gold/10 disabled:opacity-50"
+                  className="border-gold/40 text-gold hover:bg-gold/10 rounded-sm border px-4 py-2 text-xs font-semibold tracking-widest uppercase transition-colors disabled:opacity-50"
                 >
                   {saving ? "Syncing..." : "Sync Packages"}
                 </button>
               </div>
-              <div className="overflow-x-auto rounded-md border border-gold/20">
+              <div className="border-gold/20 overflow-x-auto rounded-md border">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-gold/20 bg-coal/50">
+                  <thead className="border-gold/20 bg-coal/50 border-b">
                     <tr>
-                      <th className="px-4 py-3 text-xs uppercase tracking-widest text-gold">Package</th>
-                      <th className="px-4 py-3 text-xs uppercase tracking-widest text-gold">Destination</th>
-                      <th className="px-4 py-3 text-xs uppercase tracking-widest text-gold">Duration</th>
-                      <th className="px-4 py-3 text-xs uppercase tracking-widest text-gold">Price (USD)</th>
+                      <th className="text-gold px-4 py-3 text-xs tracking-widest uppercase">
+                        Package
+                      </th>
+                      <th className="text-gold px-4 py-3 text-xs tracking-widest uppercase">
+                        Destination
+                      </th>
+                      <th className="text-gold px-4 py-3 text-xs tracking-widest uppercase">
+                        Duration
+                      </th>
+                      <th className="text-gold px-4 py-3 text-xs tracking-widest uppercase">
+                        Price (USD)
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {dbPackages.map((pkg) => (
-                      <tr key={pkg.id} className="border-b border-gold/10 last:border-0">
-                        <td className="px-4 py-3 text-ivory">{pkg.name}</td>
-                        <td className="px-4 py-3 text-muted">{pkg.slug}</td>
-                        <td className="px-4 py-3 text-muted">{pkg.slug}</td>
+                      <tr
+                        key={pkg.id}
+                        className="border-gold/10 border-b last:border-0"
+                      >
+                        <td className="text-ivory px-4 py-3">{pkg.name}</td>
+                        <td className="text-muted px-4 py-3">{pkg.slug}</td>
+                        <td className="text-muted px-4 py-3">{pkg.slug}</td>
                         <td className="px-4 py-3">
                           <input
                             type="number"
                             min="0"
                             step="0.01"
                             defaultValue={pkg.price}
-                            onBlur={(e) => updatePackagePrice(pkg.id, parseFloat(e.target.value) || 0)}
-                            className="w-28 rounded-sm border border-gold/25 bg-coal/50 px-3 py-1.5 text-sm text-ivory focus:border-gold focus:outline-none"
+                            onBlur={(e) =>
+                              updatePackagePrice(
+                                pkg.id,
+                                parseFloat(e.target.value) || 0,
+                              )
+                            }
+                            className="border-gold/25 bg-coal/50 text-ivory focus:border-gold w-28 rounded-sm border px-3 py-1.5 text-sm focus:outline-none"
                           />
                         </td>
                       </tr>
@@ -582,11 +681,11 @@ export default function AdminPanelClient() {
               </div>
             </div>
           )}
-                    {/* ADVENTURES TAB */}
+          {/* ADVENTURES TAB */}
           {activeTab === "adventures" && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl text-ivory">
+                <h3 className="font-display text-ivory text-xl">
                   Manage Adventures
                 </h3>
                 <div className="flex items-center gap-2">
@@ -597,7 +696,7 @@ export default function AdminPanelClient() {
                         setCreating(true);
                         setEditingAdventure(null);
                       }}
-                      className="rounded-sm border border-gold/40 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gold transition-colors hover:bg-gold/10"
+                      className="border-gold/40 text-gold hover:bg-gold/10 rounded-sm border px-4 py-2 text-xs font-semibold tracking-widest uppercase transition-colors"
                     >
                       <Plus className="h-4 w-4" />
                       Create New
@@ -607,7 +706,7 @@ export default function AdminPanelClient() {
                     type="button"
                     onClick={syncAdventures}
                     disabled={saving}
-                    className="rounded-sm border border-gold/40 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gold transition-colors hover:bg-gold/10 disabled:opacity-50"
+                    className="border-gold/40 text-gold hover:bg-gold/10 rounded-sm border px-4 py-2 text-xs font-semibold tracking-widest uppercase transition-colors disabled:opacity-50"
                   >
                     {saving ? "Syncing..." : "Sync from Data"}
                   </button>
@@ -615,7 +714,7 @@ export default function AdminPanelClient() {
               </div>
 
               {creating || editingAdventure ? (
-                <div className="rounded-md border border-gold/20 bg-void/50 p-6">
+                <div className="border-gold/20 bg-void/50 rounded-md border p-6">
                   <AdventureForm
                     initialData={editingAdventure}
                     onSave={saveAdventureForm}
@@ -631,34 +730,34 @@ export default function AdminPanelClient() {
                   {dbAdventures.map((adventure) => (
                     <div
                       key={adventure.id}
-                      className="rounded-md border border-gold/20 bg-void/50 p-6"
+                      className="border-gold/20 bg-void/50 rounded-md border p-6"
                     >
                       <div className="flex items-center justify-between">
-                        <h4 className="font-display text-lg text-ivory">
+                        <h4 className="font-display text-ivory text-lg">
                           {adventure.title}
                         </h4>
                         <Badge>
                           {adventure.is_active ? "Active" : "Inactive"}
                         </Badge>
                       </div>
-                      <p className="mt-2 text-xs text-muted">
+                      <p className="text-muted mt-2 text-xs">
                         Slug: {adventure.slug}
                       </p>
-                      <p className="mt-1 text-xs text-muted">
+                      <p className="text-muted mt-1 text-xs">
                         Rate: {adventure.currency ?? "INR"}{" "}
                         {Number(adventure.price ?? 0).toFixed(2)}
                       </p>
                       <div className="mt-4 flex flex-wrap gap-2">
                         <Link
                           href={`/adventures/${adventure.slug}`}
-                          className="rounded-sm border border-gold/30 px-3 py-1.5 text-xs text-gold transition-colors hover:bg-gold/10"
+                          className="border-gold/30 text-gold hover:bg-gold/10 rounded-sm border px-3 py-1.5 text-xs transition-colors"
                         >
                           View
                         </Link>
                         <button
                           type="button"
                           onClick={() => setEditingAdventure(adventure)}
-                          className="rounded-sm border border-gold/30 px-3 py-1.5 text-xs text-ivory/70 transition-colors hover:bg-gold/10"
+                          className="border-gold/30 text-ivory/70 hover:bg-gold/10 rounded-sm border px-3 py-1.5 text-xs transition-colors"
                         >
                           <Edit className="h-4 w-4" />
                           Edit
@@ -671,7 +770,7 @@ export default function AdminPanelClient() {
                               !adventure.is_active,
                             )
                           }
-                          className="rounded-sm border border-gold/30 px-3 py-1.5 text-xs text-ivory/70 transition-colors hover:bg-gold/10"
+                          className="border-gold/30 text-ivory/70 hover:bg-gold/10 rounded-sm border px-3 py-1.5 text-xs transition-colors"
                         >
                           Toggle
                         </button>
@@ -692,18 +791,18 @@ export default function AdminPanelClient() {
               )}
             </div>
           )}
-                    {/* DESTINATIONS TAB */}
+          {/* DESTINATIONS TAB */}
           {activeTab === "destinations" && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl text-ivory">
+                <h3 className="font-display text-ivory text-xl">
                   Manage Destinations
                 </h3>
                 <button
                   type="button"
                   onClick={syncDestinations}
                   disabled={saving}
-                  className="rounded-sm border border-gold/40 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gold transition-colors hover:bg-gold/10 disabled:opacity-50"
+                  className="border-gold/40 text-gold hover:bg-gold/10 rounded-sm border px-4 py-2 text-xs font-semibold tracking-widest uppercase transition-colors disabled:opacity-50"
                 >
                   {saving ? "Syncing..." : "Sync from Data"}
                 </button>
@@ -712,23 +811,23 @@ export default function AdminPanelClient() {
                 {dbDestinations.map((destination) => (
                   <div
                     key={destination.id}
-                    className="rounded-md border border-gold/20 bg-void/50 p-6"
+                    className="border-gold/20 bg-void/50 rounded-md border p-6"
                   >
                     <div className="flex items-center justify-between">
-                      <h4 className="font-display text-lg text-ivory">
+                      <h4 className="font-display text-ivory text-lg">
                         {destination.name}
                       </h4>
                       <Badge>
                         {destination.is_active ? "Active" : "Inactive"}
                       </Badge>
                     </div>
-                    <p className="mt-2 text-xs text-muted">
+                    <p className="text-muted mt-2 text-xs">
                       Slug: {destination.slug}
                     </p>
                     <div className="mt-4">
                       <Link
                         href={`/destinations/${destination.slug}`}
-                        className="rounded-sm border border-gold/30 px-3 py-1.5 text-xs text-gold transition-colors hover:bg-gold/10"
+                        className="border-gold/30 text-gold hover:bg-gold/10 rounded-sm border px-3 py-1.5 text-xs transition-colors"
                       >
                         View
                       </Link>
@@ -743,14 +842,14 @@ export default function AdminPanelClient() {
           {activeTab === "packages" && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl text-ivory">
+                <h3 className="font-display text-ivory text-xl">
                   Manage Packages
                 </h3>
                 <button
                   type="button"
                   onClick={syncPackages}
                   disabled={saving}
-                  className="rounded-sm border border-gold/40 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gold transition-colors hover:bg-gold/10 disabled:opacity-50"
+                  className="border-gold/40 text-gold hover:bg-gold/10 rounded-sm border px-4 py-2 text-xs font-semibold tracking-widest uppercase transition-colors disabled:opacity-50"
                 >
                   {saving ? "Syncing..." : "Sync from Data"}
                 </button>
@@ -759,17 +858,19 @@ export default function AdminPanelClient() {
                 {dbPackages.map((pkg) => (
                   <div
                     key={pkg.id}
-                    className="rounded-md border border-gold/20 bg-void/50 p-6"
+                    className="border-gold/20 bg-void/50 rounded-md border p-6"
                   >
-                    <h4 className="font-display text-lg text-ivory">{pkg.name}</h4>
-                    <p className="mt-2 text-xs text-muted">Slug: {pkg.slug}</p>
-                    <p className="mt-1 text-xs text-muted">
+                    <h4 className="font-display text-ivory text-lg">
+                      {pkg.name}
+                    </h4>
+                    <p className="text-muted mt-2 text-xs">Slug: {pkg.slug}</p>
+                    <p className="text-muted mt-1 text-xs">
                       Price: ${pkg.price}
                     </p>
                     <div className="mt-4">
                       <Link
                         href={`/packages/${pkg.slug}`}
-                        className="rounded-sm border border-gold/30 px-3 py-1.5 text-xs text-gold transition-colors hover:bg-gold/10"
+                        className="border-gold/30 text-gold hover:bg-gold/10 rounded-sm border px-3 py-1.5 text-xs transition-colors"
                       >
                         View
                       </Link>
@@ -779,18 +880,18 @@ export default function AdminPanelClient() {
               </div>
             </div>
           )}
-                    {/* GALLERY TAB */}
+          {/* GALLERY TAB */}
           {activeTab === "gallery" && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl text-ivory">
+                <h3 className="font-display text-ivory text-xl">
                   Manage Gallery
                 </h3>
                 <button
                   type="button"
                   onClick={syncGallery}
                   disabled={saving}
-                  className="rounded-sm border border-gold/40 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gold transition-colors hover:bg-gold/10 disabled:opacity-50"
+                  className="border-gold/40 text-gold hover:bg-gold/10 rounded-sm border px-4 py-2 text-xs font-semibold tracking-widest uppercase transition-colors disabled:opacity-50"
                 >
                   {saving ? "Syncing..." : "Sync from Data"}
                 </button>
@@ -812,7 +913,7 @@ export default function AdminPanelClient() {
                 {dbGallery.map((image) => (
                   <div
                     key={image.id}
-                    className="group relative overflow-hidden rounded-md border border-gold/20 bg-coal"
+                    className="group border-gold/20 bg-coal relative overflow-hidden rounded-md border"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -820,11 +921,11 @@ export default function AdminPanelClient() {
                       alt={image.alt ?? ""}
                       className="aspect-square w-full object-cover"
                     />
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-void/80 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                      <p className="px-3 text-center text-xs text-ivory">
+                    <div className="bg-void/80 absolute inset-0 flex flex-col items-center justify-center gap-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                      <p className="text-ivory px-3 text-center text-xs">
                         {image.alt}
                       </p>
-                      <p className="text-xs text-gold">
+                      <p className="text-gold text-xs">
                         {image.category_label}
                       </p>
                       <div className="flex gap-2">
@@ -833,7 +934,7 @@ export default function AdminPanelClient() {
                           onClick={() =>
                             toggleGalleryActive(image.id, !image.is_active)
                           }
-                          className="rounded-sm border border-gold/40 px-3 py-1 text-xs text-gold hover:bg-gold/10"
+                          className="border-gold/40 text-gold hover:bg-gold/10 rounded-sm border px-3 py-1 text-xs"
                         >
                           {image.is_active ? "Hide" : "Show"}
                         </button>
@@ -851,63 +952,76 @@ export default function AdminPanelClient() {
               </div>
             </div>
           )}
-                    {/* ORDERS TAB */}
+          {/* ORDERS TAB */}
+          {activeTab === "leads" && <LeadsPanel />}
           {activeTab === "orders" && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl text-ivory">
+                <h3 className="font-display text-ivory text-xl">
                   Manage Orders
                 </h3>
                 <button
                   type="button"
                   onClick={syncOrders}
                   disabled={saving}
-                  className="rounded-sm border border-gold/40 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gold transition-colors hover:bg-gold/10 disabled:opacity-50"
+                  className="border-gold/40 text-gold hover:bg-gold/10 rounded-sm border px-4 py-2 text-xs font-semibold tracking-widest uppercase transition-colors disabled:opacity-50"
                 >
                   {saving ? "Syncing..." : "Sync Orders"}
                 </button>
               </div>
-              <div className="overflow-x-auto rounded-md border border-gold/20">
+              <div className="border-gold/20 overflow-x-auto rounded-md border">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-gold/20 bg-coal/50">
+                  <thead className="border-gold/20 bg-coal/50 border-b">
                     <tr>
-                      <th className="px-4 py-3 text-xs uppercase tracking-widest text-gold">Order #</th>
-                      <th className="px-4 py-3 text-xs uppercase tracking-widest text-gold">Customer</th>
-                      <th className="px-4 py-3 text-xs uppercase tracking-widest text-gold">Status</th>
-                      <th className="px-4 py-3 text-xs uppercase tracking-widest text-gold">Total</th>
-                      <th className="px-4 py-3 text-xs uppercase tracking-widest text-gold">Date</th>
+                      <th className="text-gold px-4 py-3 text-xs tracking-widest uppercase">
+                        Order #
+                      </th>
+                      <th className="text-gold px-4 py-3 text-xs tracking-widest uppercase">
+                        Customer
+                      </th>
+                      <th className="text-gold px-4 py-3 text-xs tracking-widest uppercase">
+                        Status
+                      </th>
+                      <th className="text-gold px-4 py-3 text-xs tracking-widest uppercase">
+                        Total
+                      </th>
+                      <th className="text-gold px-4 py-3 text-xs tracking-widest uppercase">
+                        Date
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {dbOrders.map((order) => (
                       <tr
                         key={order.id}
-                        className="border-b border-gold/10 last:border-0"
+                        className="border-gold/10 border-b last:border-0"
                       >
-                        <td className="px-4 py-3 text-ivory">
+                        <td className="text-ivory px-4 py-3">
                           {order.order_number}
                         </td>
-                        <td className="px-4 py-3 text-muted">
+                        <td className="text-muted px-4 py-3">
                           {order.customer_name} ({order.customer_email})
                         </td>
                         <td className="px-4 py-3">
                           <select
+                            aria-label={`Status for ${order.order_number}`}
+                            disabled={order.status !== "paid"}
                             value={order.status}
                             onChange={(e) =>
                               updateOrderStatus(order.id, e.target.value)
                             }
-                            className="rounded-sm border border-gold/25 bg-coal/50 px-3 py-1.5 text-sm text-ivory focus:border-gold focus:outline-none"
+                            className="border-gold/25 bg-coal/50 text-ivory focus:border-gold rounded-sm border px-3 py-1.5 text-sm focus:outline-none"
                           >
-                            <option value="pending">Pending</option>
-                            <option value="confirmed">Confirmed</option>
-                            <option value="shipped">Shipped</option>
-                            <option value="cancelled">Cancelled</option>
+                            <option value={order.status}>{order.status}</option>
+                            {order.status === "paid" && (
+                              <option value="completed">Completed</option>
+                            )}
                           </select>
                         </td>
-                        <td className="px-4 py-3 text-muted">
+                        <td className="text-muted px-4 py-3">
                           {order.total_amount} {order.currency}
                         </td>
-                        <td className="px-4 py-3 text-muted">
+                        <td className="text-muted px-4 py-3">
                           {order.created_at}
                         </td>
                       </tr>
@@ -917,18 +1031,8 @@ export default function AdminPanelClient() {
               </div>
             </div>
           )}
-
         </Container>
       </Section>
     </>
   );
 }
-
-
-
-
-
-
-
-
-

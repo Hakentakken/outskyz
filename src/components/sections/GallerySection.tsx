@@ -3,14 +3,16 @@ import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { GalleryExperience } from "@/components/ui/GalleryExperience";
+import { getGallery } from "@/services/catalogue";
 import { gallery } from "@/data/homepage";
 
 type AnimationType =
   "fade-up" | "fade-in" | "scale-in" | "slide-left" | "slide-right" | "none";
 
-export function GallerySection({
+export async function GallerySection({
   animateDelay = 0,
 }: { animate?: AnimationType; animateDelay?: number } = {}) {
+  const galleryImages = await getGallery();
   return (
     <section
       id="travel-gallery"
@@ -36,7 +38,10 @@ export function GallerySection({
           </Reveal>
         </div>
         <div className="mt-12 sm:mt-16">
-          <GalleryExperience images={gallery.images} layout="collage" />
+          <GalleryExperience
+            images={galleryImages.slice(0, 8)}
+            layout="collage"
+          />
         </div>
         <Reveal
           variant="fade"

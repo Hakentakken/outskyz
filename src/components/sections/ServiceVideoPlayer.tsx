@@ -21,7 +21,7 @@ interface ServiceVideoPlayerProps {
   service: AerialService;
 }
 
-type FitMode = "ambient" | "cover";
+type FitMode = "auto" | "cover" | "contain";
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 2.4;
@@ -45,7 +45,7 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [zoom, setZoom] = useState(MIN_ZOOM);
-  const [fitMode, setFitMode] = useState<FitMode>("ambient");
+  const [fitMode, setFitMode] = useState<FitMode>("auto");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
 
@@ -64,7 +64,7 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
     if (isPlaying) {
       idleTimerRef.current = window.setTimeout(() => {
         setControlsVisible(false);
-      }, 2800);
+      }, 2600);
     }
   }, [clearIdleTimer, isPlaying]);
 
@@ -72,7 +72,7 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
     return () => clearIdleTimer();
   }, [clearIdleTimer]);
 
-  // Keep fullscreen state synchronized across standard + Safari APIs.
+  // Synchronize fullscreen state across standard and Safari APIs.
   useEffect(() => {
     const updateFullscreen = () => {
       const activeEl = document.fullscreenElement;
@@ -95,7 +95,6 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
     };
   }, []);
 
-  // Keep muted ambient backdrop video tightly synced to the main video.
   const syncBackdrop = useCallback((action: "play" | "pause" | "seek") => {
     const main = videoRef.current;
     const bg = backdropVideoRef.current;
@@ -114,7 +113,7 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
       }
       bg.playbackRate = main.playbackRate;
       void bg.play().catch(() => {
-        // Ignore autoplay rejection on decorative backdrop.
+        // Ignore autoplay rejection on decorative ambient layer.
       });
       return;
     }
@@ -130,7 +129,7 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
       try {
         await video.play();
       } catch {
-        // Playback might be blocked by browser policy until user retries.
+        // Playback may require another explicit gesture if blocked.
       }
     } else {
       video.pause();
@@ -156,6 +155,15 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
     },
     [syncBackdrop, wakeControls],
   );
+
+  const cycleFitMode = useCallback(() => {
+    setFitMode((current) => {
+      if (current === "auto") return "cover";
+      if (current === "cover") return "contain";
+      return "auto";
+    });
+    wakeControls();
+  }, [wakeControls]);
 
   const toggleFullscreen = useCallback(async () => {
     const stage = stageRef.current;
@@ -183,7 +191,7 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
       };
       safariVideo.webkitEnterFullscreen?.();
     } catch {
-      // Fallback gracefully if fullscreen is blocked.
+      // Fallback silently if fullscreen is blocked.
     }
   }, []);
 
@@ -213,24 +221,30 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
 
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
-  return (
-    <figure className="service-video-player relative mx-auto w-full max-w-[1680px] sm:px-6 lg:px-8 xl:px-10">
-      {/* Ambient outer halo glow */}
-      <div
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute -inset-x-6 -inset-y-8 -z-10 rounded-[3rem] opacity-60 blur-3xl transition-opacity duration-700",
-          isPlaying ? "opacity-90" : "opacity-55",
-        )}
-        style={{
-          background:
-            "radial-gradient(ellipse 62% 52% at 50% 48%, rgba(86, 211, 255, 0.22), rgba(114, 92, 245, 0.14) 45%, transparent 78%)",
-        }}
-      />
+  // Smart full-screen mapping:
+  // - Flying LED Display (portrait): covers 100% of mobile screen; full-height centered over glowing ambient stage on laptop.
+  // - Drone Show (landscape): covers 100% of laptop screen; full-width tall over glowing ambient stage on mobile.
+  const objectFitClass =
+    fitMode === "cover"
+      ? "object-cover"
+      : fitMode === "contain"
+        ? "object-contain"
+        : isPortrait
+          ? "object-cover md:object-contain"
+          : "object-contain md:object-cover";
 
-      {/* Adaptive Cinema Stage:
-          - Mobile: tall, full-bleed mobile-proportioned frame
-          - Laptop/Desktop: wide, cinematic 16:10 / 16:9 laptop-proportioned frame */}
+  const fitModeLabel =
+    fitMode === "cover"
+      ? "Full Fill"
+      : fitMode === "contain"
+        ? "Original Fit"
+        : isPortrait
+          ? "Mobile Full"
+          : "Cinema Full";
+
+  return (
+    <figure className="service-video-player relative w-full overflow-hidden">
+      {/* Full-bleed edge-to-edge full-screen stage */}
       <div
         ref={stageRef}
         tabIndex={0}
@@ -245,22 +259,22 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
           }
         }}
         className={cn(
-          "service-video-frame group relative w-full overflow-hidden border-y border-[#8be9ff]/25 bg-[#020815] shadow-[0_32px_100px_rgba(0,0,0,0.68)] outline-none focus-visible:ring-2 focus-visible:ring-[#8be9ff]/70 sm:rounded-2xl sm:border",
-          // Adaptive viewport geometry
+          "service-video-frame group relative w-full overflow-hidden bg-[#020712] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7ce2ff]/70",
+          // True full-screen viewport sizing
           isPortrait
-            ? "aspect-[9/16] min-h-[66svh] max-h-[84svh] sm:aspect-[16/10] sm:min-h-[480px] lg:aspect-[16/9] lg:max-h-[82svh]"
-            : "aspect-[4/5] min-h-[58svh] max-h-[80svh] sm:aspect-[16/10] sm:min-h-[460px] lg:aspect-[16/9] lg:max-h-[82svh]",
-          isFullscreen && "h-screen max-h-none w-screen rounded-none border-0",
+            ? "h-[100svh] min-h-[620px] md:h-[94svh] md:min-h-[660px]"
+            : "h-[82svh] min-h-[520px] md:h-[100svh] md:min-h-[660px]",
+          isFullscreen && "h-screen max-h-none min-h-0 w-screen",
         )}
       >
-        {/* Layer 1: Poster fallback behind ambient video */}
+        {/* Layer 1: Poster backdrop fallback */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center opacity-50 blur-3xl saturate-125"
+          className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center opacity-55 blur-3xl saturate-125"
           style={{ backgroundImage: `url(${service.poster})` }}
         />
 
-        {/* Layer 2: Live synced blurred ambient backdrop filling the entire wide/tall stage */}
+        {/* Layer 2: Live synced blurred ambient video filling 100% behind letterbox/pillarbox */}
         <video
           ref={backdropVideoRef}
           src={service.video}
@@ -268,19 +282,19 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           aria-hidden="true"
           tabIndex={-1}
           className={cn(
-            "pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-[52px] saturate-150 transition-opacity duration-700",
-            fitMode === "cover" ? "opacity-0" : "opacity-55",
+            "pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-[56px] saturate-150 transition-opacity duration-700",
+            fitMode === "cover" ? "opacity-0" : "opacity-60",
           )}
         />
 
-        {/* Layer 3: Subtle night-sky depth vignette so the center video pops crisply */}
+        {/* Layer 3: Subtle deep cinematic edge vignette */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_38%,rgba(2,8,21,0.58)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_42%,rgba(2,7,18,0.62)_100%)]"
         />
 
         {/* Layer 4: Primary foreground video */}
@@ -297,7 +311,7 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
             poster={service.poster}
             playsInline
             loop
-            preload="metadata"
+            preload="none"
             width={service.videoWidth}
             height={service.videoHeight}
             aria-label={`${service.title} video`}
@@ -327,10 +341,10 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
             onVolumeChange={(e) => setIsMuted(e.currentTarget.muted)}
             className={cn(
               "h-full w-full cursor-pointer transition-transform duration-300 ease-out",
-              fitMode === "cover" ? "object-cover" : "object-contain",
-              fitMode === "ambient" &&
-                isPortrait &&
-                "sm:drop-shadow-[0_0_55px_rgba(0,0,0,0.9)]",
+              objectFitClass,
+              isPortrait &&
+                fitMode !== "cover" &&
+                "md:drop-shadow-[0_0_80px_rgba(0,0,0,0.92)]",
             )}
             style={{ transform: `scale(${zoom})` }}
           >
@@ -338,50 +352,48 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
           </video>
         </div>
 
-        {/* Precision corner viewfinder accents */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-4 z-10 sm:inset-6">
-          <span className="absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2 border-[#8be9ff]/60" />
-          <span className="absolute right-0 top-0 h-5 w-5 border-r-2 border-t-2 border-[#8be9ff]/60" />
-          <span className="absolute bottom-20 left-0 h-5 w-5 border-b-2 border-l-2 border-[#8be9ff]/40 sm:bottom-24" />
-          <span className="absolute bottom-20 right-0 h-5 w-5 border-b-2 border-r-2 border-[#8be9ff]/40 sm:bottom-24" />
-        </div>
+        {/* Subtle architectural top & bottom framing hairlines */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-[#7ce2ff]/35 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px bg-gradient-to-r from-transparent via-[#7ce2ff]/25 to-transparent"
+        />
 
-        {/* Top status strip */}
+        {/* Top overlay bar */}
         <div
           className={cn(
-            "pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 bg-gradient-to-b from-[#020815]/80 via-[#020815]/30 to-transparent px-5 pb-10 pt-5 transition-opacity duration-500 sm:px-8 sm:pt-7",
+            "pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-4 bg-gradient-to-b from-[#020712]/80 via-[#020712]/35 to-transparent px-5 pb-12 pt-5 transition-opacity duration-500 sm:px-8 sm:pt-7 lg:px-12",
             controlsVisible || !isPlaying ? "opacity-100" : "opacity-0",
           )}
         >
-          <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-[#040d1d]/65 px-3.5 py-1.5 backdrop-blur-md">
+          <div className="flex items-center gap-3">
             <span
               className={cn(
-                "h-2 w-2 rounded-full",
+                "h-2.5 w-2.5 rounded-full transition-all",
                 isPlaying
-                  ? "animate-pulse bg-[#8be9ff] shadow-[0_0_10px_#8be9ff]"
-                  : "bg-white/45",
+                  ? "animate-pulse bg-[#7ce2ff] shadow-[0_0_12px_#7ce2ff]"
+                  : "bg-white/50",
               )}
             />
-            <span className="text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-white/90 sm:text-[0.68rem]">
+            <span className="text-[0.68rem] font-semibold uppercase tracking-[0.26em] text-white/95 sm:text-xs">
               {service.title}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="hidden rounded-full border border-[#8be9ff]/25 bg-[#040d1d]/65 px-3 py-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-[#8be9ff] backdrop-blur-md sm:inline-flex">
-              {fitMode === "cover"
-                ? "Fill Stage"
-                : isPortrait
-                  ? "Ambient Wide · 9:16"
-                  : "Cinema Wide · 16:9"}
+          <div className="flex items-center gap-2.5">
+            <span className="hidden rounded-full border border-white/15 bg-[#040d1d]/65 px-3.5 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-[#7ce2ff] backdrop-blur-md sm:inline-flex">
+              {fitModeLabel}
             </span>
-            <span className="rounded-full border border-white/15 bg-[#040d1d]/65 px-3 py-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-white/75 backdrop-blur-md">
-              {isPlaying ? "Playing" : "Paused"}
+            <span className="rounded-full border border-white/15 bg-[#040d1d]/65 px-3.5 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-white/80 backdrop-blur-md">
+              {isPlaying ? "Now Playing" : "Ready"}
             </span>
           </div>
         </div>
 
-        {/* Center glowing play trigger when paused */}
+        {/* Big bold centered play button when paused */}
         {!isPlaying ? (
           <button
             type="button"
@@ -390,29 +402,29 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
               wakeControls();
             }}
             aria-label={`Play ${service.title} video`}
-            className="service-play-pulse absolute left-1/2 top-1/2 z-20 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#8be9ff]/60 bg-[#041022]/65 text-white shadow-[0_0_48px_rgba(139,233,255,0.35)] backdrop-blur-md transition-all duration-300 hover:scale-110 hover:border-[#8be9ff] hover:bg-[#8be9ff] hover:text-[#03101b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8be9ff] sm:h-24 sm:w-24"
+            className="service-play-pulse absolute left-1/2 top-1/2 z-20 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-[#040e1f]/65 text-white shadow-[0_0_70px_rgba(124,226,255,0.28)] backdrop-blur-md transition-all duration-300 hover:scale-110 hover:border-[#7ce2ff] hover:bg-[#7ce2ff] hover:text-[#020813] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7ce2ff] sm:h-28 sm:w-28"
           >
-            <Play className="ml-1 h-8 w-8 fill-current sm:h-9 sm:w-9" aria-hidden="true" />
+            <Play className="ml-1.5 h-9 w-9 fill-current sm:h-11 sm:w-11" aria-hidden="true" />
           </button>
         ) : null}
 
-        {/* Bottom floating glass control dock */}
+        {/* Bottom full-width glass control dock */}
         <figcaption
           className={cn(
-            "absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#020815]/95 via-[#020815]/65 to-transparent px-4 pb-4 pt-12 transition-opacity duration-500 sm:px-7 sm:pb-6",
+            "absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#020712]/95 via-[#020712]/70 to-transparent px-4 pb-5 pt-16 transition-opacity duration-500 sm:px-8 sm:pb-7 lg:px-12",
             controlsVisible || !isPlaying ? "opacity-100" : "opacity-0",
           )}
         >
-          <div className="mx-auto flex flex-col gap-3 rounded-xl border border-white/15 bg-[#061428]/70 px-3.5 py-3 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:px-5 sm:py-3.5">
-            {/* Scrubber bar */}
-            <div className="flex items-center gap-3">
-              <span className="min-w-10 text-[0.68rem] font-medium tabular-nums text-white/80">
+          <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3.5 rounded-2xl border border-white/15 bg-[#051123]/75 px-4 py-3.5 shadow-[0_16px_50px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:px-6 sm:py-4">
+            {/* Timeline scrubber */}
+            <div className="flex items-center gap-3.5">
+              <span className="min-w-10 text-xs font-medium tabular-nums text-white/85">
                 {formatTime(currentTime)}
               </span>
               <div className="relative flex flex-1 items-center">
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#56d3ff] to-[#a78bfa] shadow-[0_0_12px_rgba(86,211,255,0.65)]"
+                    className="h-full rounded-full bg-gradient-to-r from-[#7ce2ff] via-[#b8f0ff] to-[#e8c97a]"
                     style={{ width: `${progressPct}%` }}
                   />
                 </div>
@@ -424,17 +436,16 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
                   value={Math.min(currentTime, duration || 1)}
                   onChange={handleSeek}
                   aria-label="Seek video timeline"
-                  className="service-scrubber absolute inset-0 h-5 w-full -translate-y-[1px] cursor-pointer opacity-0"
+                  className="absolute inset-0 h-6 w-full -translate-y-[2px] cursor-pointer opacity-0"
                 />
               </div>
-              <span className="min-w-10 text-right text-[0.68rem] font-medium tabular-nums text-white/60">
+              <span className="min-w-10 text-right text-xs font-medium tabular-nums text-white/60">
                 {formatTime(duration)}
               </span>
             </div>
 
-            {/* Action buttons row */}
+            {/* Control row */}
             <div className="flex flex-wrap items-center justify-between gap-2.5">
-              {/* Left: playback & audio */}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -443,12 +454,12 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
                     wakeControls();
                   }}
                   aria-label={isPlaying ? "Pause video" : "Play video"}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#8be9ff]/35 bg-[#8be9ff]/10 text-[#effaff] transition-colors hover:border-[#8be9ff] hover:bg-[#8be9ff] hover:text-[#03101b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8be9ff]"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-white text-[#020813] transition-colors hover:border-[#7ce2ff] hover:bg-[#7ce2ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7ce2ff]"
                 >
                   {isPlaying ? (
-                    <Pause className="h-4 w-4" aria-hidden="true" />
+                    <Pause className="h-4.5 w-4.5" aria-hidden="true" />
                   ) : (
-                    <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
+                    <Play className="ml-0.5 h-4.5 w-4.5 fill-current" aria-hidden="true" />
                   )}
                 </button>
 
@@ -459,55 +470,38 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
                     wakeControls();
                   }}
                   aria-label={isMuted ? "Unmute video" : "Mute video"}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white/85 transition-colors hover:border-[#8be9ff]/60 hover:text-[#8be9ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8be9ff]"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white/90 transition-colors hover:border-[#7ce2ff]/60 hover:text-[#7ce2ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7ce2ff]"
                 >
                   {isMuted ? (
-                    <VolumeX className="h-4 w-4" aria-hidden="true" />
+                    <VolumeX className="h-4.5 w-4.5" aria-hidden="true" />
                   ) : (
-                    <Volume2 className="h-4 w-4" aria-hidden="true" />
+                    <Volume2 className="h-4.5 w-4.5" aria-hidden="true" />
                   )}
                 </button>
 
-                {/* Fit / Fill adaptive toggle */}
                 <button
                   type="button"
-                  onClick={() => {
-                    setFitMode((current) =>
-                      current === "ambient" ? "cover" : "ambient",
-                    );
-                    wakeControls();
-                  }}
-                  aria-label={
-                    fitMode === "ambient"
-                      ? "Switch to fill screen mode"
-                      : "Switch to full frame mode"
-                  }
-                  title={
-                    fitMode === "ambient"
-                      ? "Fill entire frame"
-                      : "Show full uncropped video"
-                  }
+                  onClick={cycleFitMode}
+                  aria-label={`Change screen framing mode. Current: ${fitModeLabel}`}
+                  title="Cycle framing: Smart Full / Full Fill / Original Fit"
                   className={cn(
-                    "inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-[0.66rem] font-semibold uppercase tracking-[0.16em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8be9ff]",
+                    "inline-flex h-11 items-center gap-2 rounded-xl border px-3.5 text-[0.66rem] font-semibold uppercase tracking-[0.18em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7ce2ff]",
                     fitMode === "cover"
-                      ? "border-[#8be9ff] bg-[#8be9ff] text-[#03101b]"
-                      : "border-white/15 bg-white/5 text-white/85 hover:border-[#8be9ff]/60 hover:text-[#8be9ff]",
+                      ? "border-[#7ce2ff] bg-[#7ce2ff] text-[#020813]"
+                      : "border-white/15 bg-white/5 text-white/90 hover:border-[#7ce2ff]/60 hover:text-[#7ce2ff]",
                   )}
                 >
                   {fitMode === "cover" ? (
-                    <Scan className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Scan className="h-4 w-4" aria-hidden="true" />
                   ) : (
-                    <Maximize className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Maximize className="h-4 w-4" aria-hidden="true" />
                   )}
-                  <span className="hidden sm:inline">
-                    {fitMode === "cover" ? "Full Fit" : "Fill Screen"}
-                  </span>
+                  <span className="hidden sm:inline">{fitModeLabel}</span>
                 </button>
               </div>
 
-              {/* Right: zoom & fullscreen */}
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <div className="hidden items-center gap-1 rounded-lg border border-white/10 bg-black/25 p-1 sm:flex">
+              <div className="flex items-center gap-2">
+                <div className="hidden items-center gap-1 rounded-xl border border-white/10 bg-black/30 p-1 sm:flex">
                   <button
                     type="button"
                     onClick={() =>
@@ -517,14 +511,13 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
                     }
                     disabled={zoom <= MIN_ZOOM}
                     aria-label="Zoom out"
-                    title="Zoom out"
-                    className="flex h-8 w-8 items-center justify-center rounded-md text-white/80 transition-colors hover:bg-white/10 hover:text-[#8be9ff] disabled:cursor-not-allowed disabled:opacity-30"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg text-white/80 transition-colors hover:bg-white/10 hover:text-[#7ce2ff] disabled:cursor-not-allowed disabled:opacity-30"
                   >
-                    <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ZoomOut className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <span
                     aria-live="polite"
-                    className="min-w-11 text-center text-[0.68rem] font-medium tabular-nums text-white/80"
+                    className="min-w-12 text-center text-xs font-medium tabular-nums text-white/85"
                   >
                     {Math.round(zoom * 100)}%
                   </span>
@@ -537,20 +530,18 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
                     }
                     disabled={zoom >= MAX_ZOOM}
                     aria-label="Zoom in"
-                    title="Zoom in"
-                    className="flex h-8 w-8 items-center justify-center rounded-md text-white/80 transition-colors hover:bg-white/10 hover:text-[#8be9ff] disabled:cursor-not-allowed disabled:opacity-30"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg text-white/80 transition-colors hover:bg-white/10 hover:text-[#7ce2ff] disabled:cursor-not-allowed disabled:opacity-30"
                   >
-                    <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ZoomIn className="h-4 w-4" aria-hidden="true" />
                   </button>
                   {zoom > MIN_ZOOM ? (
                     <button
                       type="button"
                       onClick={() => setZoom(MIN_ZOOM)}
                       aria-label="Reset zoom"
-                      title="Reset zoom"
-                      className="flex h-8 w-8 items-center justify-center rounded-md text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg text-white/75 transition-colors hover:bg-white/10 hover:text-white"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     </button>
                   ) : null}
                 </div>
@@ -561,12 +552,12 @@ export function ServiceVideoPlayer({ service }: ServiceVideoPlayerProps) {
                   aria-label={
                     isFullscreen ? "Exit video full screen" : "View video full screen"
                   }
-                  className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#8be9ff]/35 bg-[#8be9ff]/10 px-3 text-[0.66rem] font-semibold uppercase tracking-[0.16em] text-[#dff8ff] transition-colors hover:border-[#8be9ff] hover:bg-[#8be9ff] hover:text-[#03101b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8be9ff]"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#7ce2ff]/40 bg-[#7ce2ff]/10 px-4 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[#e5f9ff] transition-colors hover:border-[#7ce2ff] hover:bg-[#7ce2ff] hover:text-[#020813] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7ce2ff]"
                 >
                   {isFullscreen ? (
-                    <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Minimize2 className="h-4 w-4" aria-hidden="true" />
                   ) : (
-                    <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Maximize2 className="h-4 w-4" aria-hidden="true" />
                   )}
                   <span className="hidden md:inline">
                     {isFullscreen ? "Exit" : "Fullscreen"}

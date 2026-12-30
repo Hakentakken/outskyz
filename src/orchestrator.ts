@@ -1,4 +1,4 @@
-import { defaultCrew, type MicroTask, type TaskDistribution } from "./crews/default-crew";
+import { type MicroTask } from "./crews/default-crew";
 import {
   adminAgent,
   frontendAgent,
@@ -27,9 +27,10 @@ class TaskDistributor {
 
   async distributeTask(
     goal: string,
-    preferredModel?: keyof typeof ModelConfig
+    preferredModel?: keyof typeof ModelConfig,
   ): Promise<MicroTask[]> {
-    const microTasks = await this.breakDownGoal(goal, preferredModel);
+    void preferredModel; // Task roles retain their configured provider assignments.
+    const microTasks = await this.breakDownGoal(goal);
 
     for (const task of microTasks) {
       const assignedAgent = this.selectAgent(task);
@@ -41,13 +42,14 @@ class TaskDistributor {
     return microTasks;
   }
 
-  private async breakDownGoal(
-    goal: string,
-    preferredModel?: keyof typeof ModelConfig
-  ): Promise<MicroTask[]> {
+  private async breakDownGoal(goal: string): Promise<MicroTask[]> {
     const tasks: MicroTask[] = [];
 
-    if (goal.includes("frontend") || goal.includes("UI") || goal.includes("interface")) {
+    if (
+      goal.includes("frontend") ||
+      goal.includes("UI") ||
+      goal.includes("interface")
+    ) {
       tasks.push({
         id: `ft-${Date.now()}-1`,
         title: "Implement UI Component",
@@ -59,7 +61,11 @@ class TaskDistributor {
       });
     }
 
-    if (goal.includes("backend") || goal.includes("API") || goal.includes("database")) {
+    if (
+      goal.includes("backend") ||
+      goal.includes("API") ||
+      goal.includes("database")
+    ) {
       tasks.push({
         id: `bg-${Date.now()}-1`,
         title: "Implement API Endpoint",
@@ -71,7 +77,11 @@ class TaskDistributor {
       });
     }
 
-    if (goal.includes("auth") || goal.includes("login") || goal.includes("supabase")) {
+    if (
+      goal.includes("auth") ||
+      goal.includes("login") ||
+      goal.includes("supabase")
+    ) {
       tasks.push({
         id: `auth-${Date.now()}-1`,
         title: "Implement Authentication",
@@ -83,7 +93,11 @@ class TaskDistributor {
       });
     }
 
-    if (goal.includes("test") || goal.includes("quality") || goal.includes("verify")) {
+    if (
+      goal.includes("test") ||
+      goal.includes("quality") ||
+      goal.includes("verify")
+    ) {
       tasks.push({
         id: `test-${Date.now()}-1`,
         title: "Test Implementation",
@@ -95,7 +109,11 @@ class TaskDistributor {
       });
     }
 
-    if (goal.includes("optimize") || goal.includes("performance") || goal.includes("algorithm")) {
+    if (
+      goal.includes("optimize") ||
+      goal.includes("performance") ||
+      goal.includes("algorithm")
+    ) {
       tasks.push({
         id: `alg-${Date.now()}-1`,
         title: "Optimize Algorithm",
@@ -122,7 +140,15 @@ class TaskDistributor {
     return tasks;
   }
 
-  private selectAgent(task: MicroTask): typeof adminAgent | typeof frontendAgent | typeof backendAgent | typeof thirdFrontendAgent | typeof testerAgent | typeof algorithmImproverAgent {
+  private selectAgent(
+    task: MicroTask,
+  ):
+    | typeof adminAgent
+    | typeof frontendAgent
+    | typeof backendAgent
+    | typeof thirdFrontendAgent
+    | typeof testerAgent
+    | typeof algorithmImproverAgent {
     if (task.category === "frontend") {
       // Distribute between first frontend and third frontend based on load or complexity
       if (Math.random() > 0.5) {
@@ -140,7 +166,15 @@ class TaskDistributor {
     return backendAgent;
   }
 
-  private selectModel(agent: typeof adminAgent | typeof frontendAgent | typeof backendAgent | typeof thirdFrontendAgent | typeof testerAgent | typeof algorithmImproverAgent): string {
+  private selectModel(
+    agent:
+      | typeof adminAgent
+      | typeof frontendAgent
+      | typeof backendAgent
+      | typeof thirdFrontendAgent
+      | typeof testerAgent
+      | typeof algorithmImproverAgent,
+  ): string {
     if (agent === adminAgent || agent === testerAgent) {
       return ModelConfig[ModelProvider.GEMINI];
     }
@@ -152,6 +186,7 @@ class TaskDistributor {
 
   private getFrontendInstructions(goal: string): string {
     return `
+      Task: ${goal}
       Implement this using React 19, TypeScript, and Next.js 16.
       Use Tailwind CSS for styling with the project's configuration.
       Use framer-motion for any animations.
@@ -165,6 +200,7 @@ class TaskDistributor {
 
   private getBackendInstructions(goal: string): string {
     return `
+      Task: ${goal}
       Implement this using TypeScript and Next.js API routes or Supabase Edge Functions.
       Use the project's Supabase setup for database operations.
       Follow security best practices for authentication and data handling.
@@ -201,6 +237,7 @@ class TaskDistributor {
 
   private getAuthInstructions(goal: string): string {
     return `
+      Task: ${goal}
       Implement authentication using Supabase Auth.
       Set up proper login/logout flows.
       Implement role-based access if applicable.

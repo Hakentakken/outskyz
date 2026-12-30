@@ -42,11 +42,8 @@ export function HeroSection() {
               aria-hidden="true"
             />
           </Link>
-          <Link
-            href={hero.secondaryCta.href}
-            className="travel-text-link group"
-          >
-            Plan your journey
+          <Link href="/services" className="travel-text-link group">
+            Plan an aerial show
             <ArrowUpRight
               className="h-4 w-4 transition-transform group-hover:translate-x-1"
               aria-hidden="true"

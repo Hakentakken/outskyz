@@ -1,0 +1,3 @@
+import sharp from "sharp";
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#040b16"/><circle cx="1070" cy="80" r="440" fill="#0a2638"/><path d="M0 530 Q500 140 1200 470" fill="none" stroke="#d4af37" stroke-width="2"/><text x="85" y="285" font-family="Georgia,serif" font-size="108" fill="#f4f1e8">OUTSKYZ</text><text x="90" y="365" font-family="Arial,sans-serif" font-size="30" fill="#d4af37">ADVENTURES BEYOND THE ORDINARY</text><text x="90" y="550" font-family="Arial,sans-serif" font-size="24" fill="#f4f1e8">outskyz.com</text></svg>`;
+await sharp(Buffer.from(svg)).png().toFile("src/app/opengraph-image.png");

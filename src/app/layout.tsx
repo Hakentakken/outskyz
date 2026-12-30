@@ -9,7 +9,6 @@ import { RevealProvider } from "@/components/ui/Reveal";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { AerialCursor } from "@/components/ui/AerialCursor";
 import { AuthProvider } from "@/contexts/AuthContext";
-import { CartProvider } from "@/contexts/CartContext";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
@@ -38,6 +37,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    images: ["/opengraph-image.png"],
     title: siteConfig.name,
     description: siteConfig.description,
   },
@@ -71,7 +71,13 @@ export default function RootLayout({
       lang="en"
       className={`${fontDisplay.variable} ${fontBody.variable} ${fontAccent.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-background text-foreground">
+      <body className="bg-background text-foreground flex min-h-full flex-col">
+        <a
+          href="#main-content"
+          className="focus:bg-gold sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-sm focus:px-6 focus:py-3 focus:text-black"
+        >
+          Skip to main content
+        </a>
         <AerialCursor />
         {/* Arms scroll-reveal motion after hydration. Renders nothing: without
             it the `.reveal` elements simply stay visible, which is the state
@@ -79,12 +85,10 @@ export default function RootLayout({
         <RevealProvider />
         <div className="travel-scroll-progress" aria-hidden="true" />
         <AuthProvider>
-          <CartProvider>
-            <Header />
-            <PageTransition>{children}</PageTransition>
-            <Footer />
-            <WhatsAppButton />
-          </CartProvider>
+          <Header />
+          <PageTransition>{children}</PageTransition>
+          <Footer />
+          <WhatsAppButton />
         </AuthProvider>
       </body>
     </html>

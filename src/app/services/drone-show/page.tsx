@@ -8,7 +8,7 @@ const description =
   "Create a custom drone show with coordinated lights, formations and visual storytelling for celebrations, launches and festivals.";
 
 export const metadata: Metadata = {
-  title: `Drone Show | ${siteConfig.name}`,
+  title: "Drone Show",
   description,
   alternates: {
     canonical: "/services/drone-show",

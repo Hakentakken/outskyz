@@ -6,9 +6,8 @@ import { Container } from "@/components/ui/Container";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Cancellation Policy | Outskyz",
-  description:
-    "Outskyz cancellation and refund policy for adventure bookings.",
+  title: "Cancellation Policy",
+  description: "Outskyz cancellation and refund policy for adventure bookings.",
   alternates: { canonical: "/cancellation-policy" },
 };
 
@@ -76,18 +75,24 @@ export default function CancellationPolicyPage() {
       <Section background="default" spacing="large">
         <Container>
           <div className="mx-auto max-w-3xl space-y-10">
-            <p className="text-sm text-muted">
-              Last updated: {new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.
+            <p className="text-muted text-sm">
+              Last updated:{" "}
+              {new Date().toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+              .
             </p>
             {sections.map((section) => (
               <div key={section.title}>
-                <h2 className="font-display text-xl text-ivory">
+                <h2 className="font-display text-ivory text-xl">
                   {section.title}
                 </h2>
                 {section.body.map((paragraph, index) => (
                   <p
                     key={index}
-                    className="mt-3 text-sm leading-relaxed text-muted"
+                    className="text-muted mt-3 text-sm leading-relaxed"
                   >
                     {paragraph}
                   </p>

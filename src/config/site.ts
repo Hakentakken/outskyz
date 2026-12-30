@@ -1,10 +1,11 @@
 import type { NavItem, SocialLinks } from "@/types";
 
-const contactEmail = "paradise@oudskyz.com";
+const contactEmail = "paradise@outskyz.com";
 const contactPhone = "+918448644178";
 
 export const siteConfig = {
   name: "Outskyz",
+  bookingMode: "whatsapp",
   shortName: "Outskyz",
   description:
     "Outskyz is a premium adventure travel company crafting cinematic journeys to the world's wildest horizons. From the high Himalayas to remote coasts, we design bespoke expeditions for those who seek more than a trip — an odyssey.",
@@ -27,8 +28,8 @@ export const siteConfig = {
     },
   },
   cta: {
-    label: "Book Adventure",
-    href: "/contact",
+    label: "Choose a Package",
+    href: "/packages",
   },
   navigation: {
     main: [
@@ -37,9 +38,7 @@ export const siteConfig = {
       { label: "Adventures", href: "/adventures" },
       { label: "Destinations", href: "/destinations" },
       { label: "Packages", href: "/packages" },
-      { label: "Safety", href: "/safety" },
-      { label: "Gallery", href: "/gallery" },
-      { label: "Services", href: "/services" },
+      { label: "Aerial Shows", href: "/services" },
       { label: "Contact", href: "/contact" },
     ] satisfies NavItem[],
     explore: [
@@ -50,14 +49,16 @@ export const siteConfig = {
       { label: "Gallery", href: "/gallery" },
     ] satisfies NavItem[],
     destinations: [
-      { label: "Russia", href: "/destinations/russia" },
-      { label: "Thailand", href: "/destinations/thailand" },
-      { label: "India", href: "/destinations/india" },
-      { label: "Beyond", href: "/destinations/beyond" },
+      { label: "Browse destinations", href: "/destinations" },
+      { label: "View travel packages", href: "/packages" },
+      { label: "Plan a custom journey", href: "/contact?interest=travel" },
     ] satisfies NavItem[],
     packages: [
       { label: "Russia Sky Adventure", href: "/packages/russia-sky-adventure" },
-      { label: "Thailand Adventure Escape", href: "/packages/thailand-adventure-escape" },
+      {
+        label: "Thailand Adventure Escape",
+        href: "/packages/thailand-adventure-escape",
+      },
       { label: "India Sky Experience", href: "/packages/india-sky-experience" },
     ] satisfies NavItem[],
     company: [
@@ -82,8 +83,8 @@ export const siteConfig = {
     bookingsEmail: contactEmail,
   },
   socials: {
-    instagram: "https://instagram.com",
-    youtube: "https://youtube.com",
+    instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? "",
+    youtube: process.env.NEXT_PUBLIC_YOUTUBE_URL ?? "",
   } satisfies SocialLinks,
 } as const;
 

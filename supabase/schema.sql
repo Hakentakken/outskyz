@@ -220,8 +220,7 @@ alter table public.cart_items enable row level security;
 create policy "Users can view own cart"
   on public.cart_items for select using (auth.uid() = user_id);
 
-create policy "Users can insert own cart items"
-  on public.cart_items for insert with check (auth.uid() = user_id);
+-- Cart inserts are server-only; prices are looked up in the catalogue.
 
 create policy "Users can update own cart items"
   on public.cart_items for update using (auth.uid() = user_id);
@@ -260,8 +259,7 @@ create policy "Admins can view all orders"
     exists (select 1 from public.profiles where id = auth.uid() and is_admin = true)
   );
 
-create policy "Users can insert own orders"
-  on public.orders for insert with check (auth.uid() = user_id);
+-- Orders are created only through the trusted checkout service.
 
 create policy "Admins can update orders"
   on public.orders for update using (
@@ -299,13 +297,7 @@ create policy "Admins can view all order items"
     exists (select 1 from public.profiles where id = auth.uid() and is_admin = true)
   );
 
-create policy "Users can insert own order items"
-  on public.order_items for insert with check (
-    exists (
-      select 1 from public.orders
-      where orders.id = order_items.order_id and orders.user_id = auth.uid()
-    )
-  );
+-- Order item snapshots are server-only.
 
 -- ============================================
 -- TRIGGERS
@@ -389,3 +381,11 @@ create trigger set_updated_at before update on public.cart_items
   for each row execute procedure public.handle_updated_at();
 create trigger set_updated_at before update on public.orders
   for each row execute procedure public.handle_updated_at();
+
+-- Browser grants: apply migrations/202612300001_booking_and_leads.sql next.
+revoke insert, update on public.cart_items from anon, authenticated;
+grant update(quantity) on public.cart_items to authenticated;
+revoke insert, update on public.orders from anon, authenticated;
+revoke insert, update, delete on public.order_items from anon, authenticated;
+revoke insert, update on public.profiles from anon, authenticated;
+grant update(full_name, phone) on public.profiles to authenticated;

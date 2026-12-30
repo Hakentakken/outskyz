@@ -11,12 +11,9 @@ import { GoldLine } from "@/components/ui/GoldLine";
 import { resources } from "@/config/resources";
 import { AmbientVideo } from "@/components/ui/AmbientVideo";
 import { AdventureExperience } from "@/components/sections/AdventureExperience";
-import { AddToCartButton } from "@/components/cards/AddToCartButton";
-import {
-  adventures,
-  getAdventureBySlug,
-  getRelatedAdventures,
-} from "@/data/adventures";
+import { WhatsAppEnquiryButton } from "@/components/cards/WhatsAppEnquiryButton";
+import { getAdventure, getAdventures } from "@/services/catalogue";
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -24,7 +21,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const adventure = getAdventureBySlug(slug);
+  const adventure = await getAdventure(slug);
 
   if (!adventure) {
     return { title: "Adventure Not Found" };
@@ -37,13 +34,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export function generateStaticParams() {
-  return adventures.map((a) => ({ slug: a.slug }));
-}
-
 export default async function AdventurePage({ params }: Props) {
   const { slug } = await params;
-  const adventure = getAdventureBySlug(slug);
+  const adventure = await getAdventure(slug);
 
   if (!adventure) {
     notFound();
@@ -57,27 +50,25 @@ export default async function AdventurePage({ params }: Props) {
           src={resources.sky.heroVideo}
           poster={resources.sky.heroPoster}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-void via-void/60 to-transparent" />
+        <div className="from-void via-void/60 absolute inset-0 bg-gradient-to-t to-transparent" />
         <div className="relative mx-auto max-w-4xl px-6 py-24 text-center">
           <Badge className="mb-4">{adventure.categoryLabel}</Badge>
-          <h1 className="font-display text-4xl text-ivory sm:text-5xl lg:text-6xl">
+          <h1 className="font-display text-ivory text-4xl sm:text-5xl lg:text-6xl">
             {adventure.title}
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ivory/70">
+          <p className="text-ivory/70 mx-auto mt-6 max-w-2xl text-lg leading-relaxed">
             {adventure.description}
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <AddToCartButton
-              itemType="adventure"
-              itemId={adventure.slug}
-              itemSlug={adventure.slug}
-              itemName={adventure.title}
-              itemImage={adventure.image}
-              unitPrice={299}
+            <WhatsAppEnquiryButton
+              name={adventure.title}
+              path={`/adventures/${adventure.slug}`}
+              destination={adventure.location}
+              duration={adventure.duration}
             />
             <Link
               href="/contact"
-              className="inline-flex items-center justify-center rounded-sm border border-gold/40 px-8 py-3.5 text-sm font-semibold uppercase tracking-widest text-ivory transition-all duration-300 hover:bg-gold/10 hover:text-gold"
+              className="border-gold/40 text-ivory hover:bg-gold/10 hover:text-gold inline-flex items-center justify-center rounded-sm border px-8 py-3.5 text-sm font-semibold tracking-widest uppercase transition-all duration-300"
             >
               Contact Us
             </Link>
@@ -101,20 +92,20 @@ export default async function AdventurePage({ params }: Props) {
       {/* Details */}
       <Section background="default" spacing="medium">
         <Container>
-          <div className="grid grid-cols-2 gap-4 text-xs uppercase tracking-widest text-ivory/50 sm:grid-cols-4 sm:gap-6 sm:text-sm">
+          <div className="text-ivory/50 grid grid-cols-2 gap-4 text-xs tracking-widest uppercase sm:grid-cols-4 sm:gap-6 sm:text-sm">
             <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-gold" aria-hidden="true" />
+              <Clock className="text-gold h-4 w-4" aria-hidden="true" />
               <span>{adventure.duration}</span>
             </div>
             <div className="flex items-center gap-2">
               <Badge className="text-xs">{adventure.difficulty}</Badge>
             </div>
             <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-gold" aria-hidden="true" />
+              <Users className="text-gold h-4 w-4" aria-hidden="true" />
               <span>{adventure.ageLimit}</span>
             </div>
             <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-gold" aria-hidden="true" />
+              <MapPin className="text-gold h-4 w-4" aria-hidden="true" />
               <span>{adventure.location}</span>
             </div>
           </div>
@@ -124,9 +115,9 @@ export default async function AdventurePage({ params }: Props) {
       {/* Overview */}
       <Section background="default" spacing="medium">
         <Container>
-          <h2 className="font-display text-2xl text-ivory">Overview</h2>
+          <h2 className="font-display text-ivory text-2xl">Overview</h2>
           <GoldLine className="mt-4" />
-          <p className="mt-6 max-w-3xl text-base leading-relaxed text-muted sm:text-lg">
+          <p className="text-muted mt-6 max-w-3xl text-base leading-relaxed sm:text-lg">
             {adventure.overview}
           </p>
         </Container>
@@ -134,7 +125,7 @@ export default async function AdventurePage({ params }: Props) {
 
       {/* Experience Timeline */}
       <Section background="dark" spacing="large">
-        <h2 className="font-display text-2xl text-ivory">Your Experience</h2>
+        <h2 className="font-display text-ivory text-2xl">Your Experience</h2>
         <GoldLine className="mt-4" />
         <AdventureExperience steps={adventure.experience} />
       </Section>
@@ -143,14 +134,17 @@ export default async function AdventurePage({ params }: Props) {
       <Section background="default" spacing="large">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
           <div>
-            <h2 className="font-display text-2xl text-ivory">Safety</h2>
+            <h2 className="font-display text-ivory text-2xl">Safety</h2>
             <GoldLine className="mt-4" />
             <ul className="mt-6 space-y-3">
               {adventure.safety.map((item, index) => (
-                <li key={index} className="flex items-start gap-3 text-sm text-muted">
+                <li
+                  key={index}
+                  className="text-muted flex items-start gap-3 text-sm"
+                >
                   <span
                     aria-hidden="true"
-                    className="mt-2 h-px w-4 shrink-0 bg-gold/60"
+                    className="bg-gold/60 mt-2 h-px w-4 shrink-0"
                   />
                   {item}
                 </li>
@@ -158,14 +152,17 @@ export default async function AdventurePage({ params }: Props) {
             </ul>
           </div>
           <div>
-            <h2 className="font-display text-2xl text-ivory">Requirements</h2>
+            <h2 className="font-display text-ivory text-2xl">Requirements</h2>
             <GoldLine className="mt-4" />
             <ul className="mt-6 space-y-3">
               {adventure.requirements.map((item, index) => (
-                <li key={index} className="flex items-start gap-3 text-sm text-muted">
+                <li
+                  key={index}
+                  className="text-muted flex items-start gap-3 text-sm"
+                >
                   <span
                     aria-hidden="true"
-                    className="mt-2 h-px w-4 shrink-0 bg-gold/60"
+                    className="bg-gold/60 mt-2 h-px w-4 shrink-0"
                   />
                   {item}
                 </li>
@@ -177,13 +174,13 @@ export default async function AdventurePage({ params }: Props) {
 
       {/* Gallery */}
       <Section background="dark" spacing="large">
-        <h2 className="font-display text-2xl text-ivory">Gallery</h2>
+        <h2 className="font-display text-ivory text-2xl">Gallery</h2>
         <GoldLine className="mt-4" />
         <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3">
           {adventure.gallery.map((image) => (
             <div
               key={image.src}
-              className="relative aspect-square overflow-hidden rounded-md border border-gold/20 bg-coal"
+              className="border-gold/20 bg-coal relative aspect-square overflow-hidden rounded-md border"
             >
               <Image
                 src={image.src}
@@ -200,35 +197,39 @@ export default async function AdventurePage({ params }: Props) {
       {/* Related Adventures */}
       {adventure.relatedSlugs.length > 0 ? (
         <Section background="default" spacing="large">
-          <h2 className="font-display text-2xl text-ivory">Related Adventures</h2>
+          <h2 className="font-display text-ivory text-2xl">
+            Related Adventures
+          </h2>
           <GoldLine className="mt-4" />
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-3">
-            {getRelatedAdventures(adventure.relatedSlugs).map((related) => (
-              <Link
-                key={related.slug}
-                href={`/adventures/${related.slug}`}
-                className="group block"
-              >
-                <div className="relative aspect-[4/3] overflow-hidden rounded-md border border-gold/20 bg-coal">
-                  <Image
-                    src={related.image}
-                    alt={related.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-void/80 to-transparent" />
-                  <div className="absolute bottom-4 left-4 right-4">
-                    <span className="font-display text-2xl text-gold/70">
-                      {related.number}
-                    </span>
-                    <h3 className="mt-1 font-display text-xl text-ivory">
-                      {related.title}
-                    </h3>
+            {(await getAdventures())
+              .filter((a) => adventure.relatedSlugs.includes(a.slug))
+              .map((related) => (
+                <Link
+                  key={related.slug}
+                  href={`/adventures/${related.slug}`}
+                  className="group block"
+                >
+                  <div className="border-gold/20 bg-coal relative aspect-[4/3] overflow-hidden rounded-md border">
+                    <Image
+                      src={related.image}
+                      alt={related.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="from-void/80 absolute inset-0 bg-gradient-to-t to-transparent" />
+                    <div className="absolute right-4 bottom-4 left-4">
+                      <span className="font-display text-gold/70 text-2xl">
+                        {related.number}
+                      </span>
+                      <h3 className="font-display text-ivory mt-1 text-xl">
+                        {related.title}
+                      </h3>
+                    </div>
                   </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              ))}
           </div>
         </Section>
       ) : null}
@@ -236,27 +237,25 @@ export default async function AdventurePage({ params }: Props) {
       {/* Final CTA */}
       <Section background="dark" spacing="large">
         <div className="mx-auto max-w-2xl text-center">
-      <h2 className="font-display text-3xl text-ivory sm:text-4xl">
+          <h2 className="font-display text-ivory text-3xl sm:text-4xl">
             Ready for your adventure?
           </h2>
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <AddToCartButton
-              itemType="adventure"
-              itemId={adventure.slug}
-              itemSlug={adventure.slug}
-              itemName={adventure.title}
-              itemImage={adventure.image}
-              unitPrice={299}
+            <WhatsAppEnquiryButton
+              name={adventure.title}
+              path={`/adventures/${adventure.slug}`}
+              destination={adventure.location}
+              duration={adventure.duration}
             />
             <Link
               href="/contact"
-              className="inline-flex items-center justify-center rounded-sm border border-gold/40 px-8 py-3.5 text-sm font-semibold uppercase tracking-widest text-ivory transition-all duration-300 hover:bg-gold/10 hover:text-gold"
+              className="border-gold/40 text-ivory hover:bg-gold/10 hover:text-gold inline-flex items-center justify-center rounded-sm border px-8 py-3.5 text-sm font-semibold tracking-widest uppercase transition-all duration-300"
             >
               Contact Us
             </Link>
           </div>
         </div>
-        </Section>
+      </Section>
     </>
   );
 }

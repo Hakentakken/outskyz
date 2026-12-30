@@ -17,7 +17,7 @@ export default function SignupPage() {
       fallback={
         <div className="flex min-h-screen items-center justify-center px-6">
           <Container>
-            <div className="mx-auto h-72 max-w-md animate-pulse rounded-md border border-gold/15 bg-coal/30" />
+            <div className="border-gold/15 bg-coal/30 mx-auto h-72 max-w-md animate-pulse rounded-md border" />
           </Container>
         </div>
       }
@@ -44,14 +44,14 @@ function SignupForm() {
     return (
       <div className="flex min-h-screen items-center justify-center px-6">
         <Container>
-          <div className="mx-auto max-w-md rounded-md border border-gold/25 bg-void/60 p-8 text-center">
-            <h1 className="font-display text-2xl text-ivory">
+          <div className="border-gold/25 bg-void/60 mx-auto max-w-md rounded-md border p-8 text-center">
+            <h1 className="font-display text-ivory text-2xl">
               You already have an account
             </h1>
             <button
               type="button"
               onClick={() => router.replace(next)}
-              className="mt-6 inline-flex w-full items-center justify-center rounded-sm bg-gold px-8 py-3.5 text-sm font-semibold uppercase tracking-widest text-black transition-colors hover:bg-gold-bright"
+              className="bg-gold hover:bg-gold-bright mt-6 inline-flex w-full items-center justify-center rounded-sm px-8 py-3.5 text-sm font-semibold tracking-widest text-black uppercase transition-colors"
             >
               Continue
             </button>
@@ -97,15 +97,15 @@ function SignupForm() {
     router.refresh();
   };
 
-
   return (
     <div className="flex min-h-screen items-center justify-center px-6 py-24">
       <Container>
         <div className="mx-auto max-w-md">
-          <div className="rounded-md border border-gold/25 bg-void/60 p-8">
-            <h1 className="font-display text-2xl text-ivory">Create Account</h1>
-            <p className="mt-2 text-sm text-muted">
-              Sign up to book adventures, manage your cart, and more.
+          <div className="border-gold/25 bg-void/60 rounded-md border p-8">
+            <h1 className="font-display text-ivory text-2xl">Create Account</h1>
+            <p className="text-muted mt-2 text-sm">
+              Create your Outskyz account. You can enquire about any package on
+              WhatsApp without signing up.
             </p>
 
             {!isConfigured ? (
@@ -197,13 +197,13 @@ function SignupForm() {
                 type="submit"
                 disabled={isSubmitting}
                 aria-busy={isSubmitting}
-                className="w-full rounded-sm bg-gold px-8 py-3.5 text-sm font-semibold uppercase tracking-widest text-black transition-all duration-300 hover:bg-gold-bright disabled:opacity-50"
+                className="bg-gold hover:bg-gold-bright w-full rounded-sm px-8 py-3.5 text-sm font-semibold tracking-widest text-black uppercase transition-all duration-300 disabled:opacity-50"
               >
                 {isSubmitting ? "Creating account…" : "Sign Up"}
               </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-muted">
+            <p className="text-muted mt-6 text-center text-sm">
               Already have an account?{" "}
               <Link href="/login" className="text-gold hover:text-gold-bright">
                 Sign In

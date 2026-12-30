@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { PageHero } from "@/components/sections/PageHero";
 import { Section } from "@/components/sections/Section";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Container } from "@/components/ui/Container";
 import { siteConfig } from "@/config/site";
 
-export const metadata: Metadata = {
-  title: "Terms of Service | Outskyz",
-  description:
-    "The terms and conditions that govern your use of the Outskyz website and services.",
-  alternates: { canonical: "/terms" },
-};
+export const metadata = pageMetadata(
+  "Terms of Service",
+  "The terms and conditions that govern your use of the Outskyz website and services.",
+  "/terms",
+);
 
 const sections = [
   {
@@ -22,7 +21,7 @@ const sections = [
   {
     title: "2. Bookings & Payments",
     body: [
-      "Adventure and package bookings are confirmed once payment is successfully processed. Prices are displayed in the relevant currency and may change without prior notice.",
+      "Choose a package and enquire on WhatsApp. Our team confirms availability, the final quote, applicable terms and payment arrangements directly. The website has no payment portal; sending an enquiry does not confirm a booking. Request written booking confirmation from our team.",
       "You are responsible for providing accurate information at the time of booking, including passenger details and contact information.",
     ],
   },
@@ -77,10 +76,7 @@ export default function TermsPage() {
       <Section background="default" spacing="small">
         <Container>
           <Breadcrumb
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Terms" },
-            ]}
+            items={[{ label: "Home", href: "/" }, { label: "Terms" }]}
           />
         </Container>
       </Section>
@@ -88,18 +84,24 @@ export default function TermsPage() {
       <Section background="default" spacing="large">
         <Container>
           <div className="mx-auto max-w-3xl space-y-10">
-            <p className="text-sm text-muted">
-              Last updated: {new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.
+            <p className="text-muted text-sm">
+              Last updated:{" "}
+              {new Date().toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+              .
             </p>
             {sections.map((section) => (
               <div key={section.title}>
-                <h2 className="font-display text-xl text-ivory">
+                <h2 className="font-display text-ivory text-xl">
                   {section.title}
                 </h2>
                 {section.body.map((paragraph, index) => (
                   <p
                     key={index}
-                    className="mt-3 text-sm leading-relaxed text-muted"
+                    className="text-muted mt-3 text-sm leading-relaxed"
                   >
                     {paragraph}
                   </p>

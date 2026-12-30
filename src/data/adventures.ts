@@ -22,7 +22,7 @@ export interface Adventure {
   experience: { time: string; title: string; description: string }[];
   safety: string[];
   requirements: string[];
-    gallery: { src: string; alt: string }[];
+  gallery: { src: string; alt: string }[];
   relatedSlugs: string[];
   /** DB-managed fields (optional — present when sourced from Supabase). */
   price?: number;
@@ -49,7 +49,8 @@ export const adventures: Adventure[] = [
     slug: "skydiving",
     number: "01",
     title: "Skydiving",
-    shortDescription: "Feel the freedom of flight above breathtaking landscapes.",
+    shortDescription:
+      "Feel the freedom of flight above breathtaking landscapes.",
     description:
       "Experience the ultimate adrenaline rush as you freefall from 15,000 feet above some of the world's most stunning landscapes. Our certified instructors guide every step of your journey.",
     category: "sky",
@@ -71,17 +72,20 @@ export const adventures: Adventure[] = [
       {
         time: "09:00",
         title: "Ground Training",
-        description: "Learn body positions, safety procedures, and what to expect.",
+        description:
+          "Learn body positions, safety procedures, and what to expect.",
       },
       {
         time: "10:00",
         title: "Boarding",
-        description: "Gear up and board the aircraft for ascent to 15,000 feet.",
+        description:
+          "Gear up and board the aircraft for ascent to 15,000 feet.",
       },
       {
         time: "10:30",
         title: "The Jump",
-        description: "60 seconds of freefall followed by a 5-minute parachute glide.",
+        description:
+          "60 seconds of freefall followed by a 5-minute parachute glide.",
       },
       {
         time: "11:00",
@@ -112,7 +116,8 @@ export const adventures: Adventure[] = [
     slug: "wind-tunnel",
     number: "02",
     title: "Wind Tunnel",
-    shortDescription: "Experience real free flight in a controlled environment.",
+    shortDescription:
+      "Experience real free flight in a controlled environment.",
     description:
       "Master the art of bodyflight in our state-of-the-art wind tunnel. Perfect for beginners and experienced flyers alike, this controlled environment lets you experience the sensation of skydiving without the altitude.",
     category: "sky",
@@ -129,7 +134,8 @@ export const adventures: Adventure[] = [
       {
         time: "Step 1",
         title: "Briefing",
-        description: "Learn flight positions and hand signals from your instructor.",
+        description:
+          "Learn flight positions and hand signals from your instructor.",
       },
       {
         time: "Step 2",
@@ -473,21 +479,24 @@ export function iconForCategory(category: AdventureCategory): LucideIcon {
  */
 export function mergeDbAdventure(db: DbAdventure, seed?: Adventure): Adventure {
   const seedAdventure = seed ?? getAdventureBySlug(db.slug);
-  const category = (db.category as AdventureCategory) ?? seedAdventure?.category ?? "sky";
+  const category =
+    (db.category as AdventureCategory) ?? seedAdventure?.category ?? "sky";
   const numericPrice =
     typeof db.price === "string"
       ? Number.parseFloat(db.price)
-      : db.price ?? 0;
+      : (db.price ?? 0);
 
   return {
     slug: db.slug,
     number: db.number ?? seedAdventure?.number ?? "",
     title: db.title ?? seedAdventure?.title ?? "",
-    shortDescription: db.short_description ?? seedAdventure?.shortDescription ?? "",
+    shortDescription:
+      db.short_description ?? seedAdventure?.shortDescription ?? "",
     description: db.description ?? seedAdventure?.description ?? "",
     category,
-    categoryLabel: db.category_label ?? seedAdventure?.categoryLabel ?? category,
-    image: db.image ?? seedAdventure?.image ?? "",
+    categoryLabel:
+      db.category_label ?? seedAdventure?.categoryLabel ?? category,
+    image: db.image || seedAdventure?.image || images.adventureHero,
     icon: seedAdventure?.icon ?? iconForCategory(category),
     difficulty:
       (db.difficulty as Adventure["difficulty"]) ??

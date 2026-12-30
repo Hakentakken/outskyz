@@ -18,7 +18,7 @@ function AuthPanelShell() {
   return (
     <div className="flex min-h-screen items-center justify-center px-6">
       <Container>
-        <div className="mx-auto h-64 max-w-md animate-pulse rounded-md border border-gold/15 bg-coal/30" />
+        <div className="border-gold/15 bg-coal/30 mx-auto h-64 max-w-md animate-pulse rounded-md border" />
       </Container>
     </div>
   );
@@ -45,14 +45,14 @@ function LoginForm() {
     return (
       <div className="flex min-h-screen items-center justify-center px-6">
         <Container>
-          <div className="mx-auto max-w-md rounded-md border border-gold/25 bg-void/60 p-8 text-center">
-            <h1 className="font-display text-2xl text-ivory">
+          <div className="border-gold/25 bg-void/60 mx-auto max-w-md rounded-md border p-8 text-center">
+            <h1 className="font-display text-ivory text-2xl">
               You&apos;re signed in
             </h1>
             <button
               type="button"
               onClick={() => router.replace(next)}
-              className="mt-6 inline-flex w-full items-center justify-center rounded-sm bg-gold px-8 py-3.5 text-sm font-semibold uppercase tracking-widest text-black transition-colors hover:bg-gold-bright"
+              className="bg-gold hover:bg-gold-bright mt-6 inline-flex w-full items-center justify-center rounded-sm px-8 py-3.5 text-sm font-semibold tracking-widest text-black uppercase transition-colors"
             >
               Continue
             </button>
@@ -98,19 +98,18 @@ function LoginForm() {
   const labelClass =
     "mb-1 block text-xs font-semibold uppercase tracking-widest text-gold";
 
-
   return (
     <div className="flex min-h-screen items-center justify-center px-6 py-24">
       <Container>
         <div className="mx-auto max-w-md">
-          <div className="rounded-md border border-gold/25 bg-void/60 p-8">
-            <h1 className="font-display text-2xl text-ivory">
+          <div className="border-gold/25 bg-void/60 rounded-md border p-8">
+            <h1 className="font-display text-ivory text-2xl">
               {resetMode ? "Reset your password" : "Sign In"}
             </h1>
-            <p className="mt-2 text-sm text-muted">
+            <p className="text-muted mt-2 text-sm">
               {resetMode
                 ? "Enter your email and we'll send you a reset link."
-                : "Access your cart, bookings, and account."}
+                : "Access your Outskyz account. Package enquiries do not require sign-in."}
             </p>
 
             {!isConfigured ? (
@@ -185,7 +184,7 @@ function LoginForm() {
                 type="submit"
                 disabled={isSubmitting}
                 aria-busy={isSubmitting}
-                className="w-full rounded-sm bg-gold px-8 py-3.5 text-sm font-semibold uppercase tracking-widest text-black transition-all duration-300 hover:bg-gold-bright disabled:opacity-50"
+                className="bg-gold hover:bg-gold-bright w-full rounded-sm px-8 py-3.5 text-sm font-semibold tracking-widest text-black uppercase transition-all duration-300 disabled:opacity-50"
               >
                 {isSubmitting
                   ? "Please wait…"
@@ -195,7 +194,7 @@ function LoginForm() {
               </button>
             </form>
 
-            <div className="mt-6 flex flex-col items-center gap-3 text-center text-sm text-muted">
+            <div className="text-muted mt-6 flex flex-col items-center gap-3 text-center text-sm">
               <button
                 type="button"
                 onClick={() => {
@@ -203,7 +202,7 @@ function LoginForm() {
                   setError(null);
                   setNotice(null);
                 }}
-                className="text-gold transition-colors hover:text-gold-bright"
+                className="text-gold hover:text-gold-bright transition-colors"
               >
                 {resetMode ? "Back to sign in" : "Forgot your password?"}
               </button>
@@ -211,7 +210,10 @@ function LoginForm() {
               {resetMode ? null : (
                 <p>
                   Don&apos;t have an account?{" "}
-                  <Link href="/signup" className="text-gold hover:text-gold-bright">
+                  <Link
+                    href="/signup"
+                    className="text-gold hover:text-gold-bright"
+                  >
                     Sign Up
                   </Link>
                 </p>

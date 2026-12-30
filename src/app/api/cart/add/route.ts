@@ -1,6 +1,8 @@
+import { siteConfig } from "@/config/site";
 import { NextRequest, NextResponse } from "next/server";
 import { authenticateRequest } from "@/lib/supabase/api-auth";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { cartItemSchema } from "@/lib/validation";
 
 type Product = {
   id: string;
@@ -22,13 +24,22 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const body = (await request.json()) as {
-    itemType?: "adventure" | "package";
-    itemSlug?: string;
-  };
-  if (!body.itemType || !body.itemSlug) {
+  if (siteConfig.bookingMode === "whatsapp") {
+    return NextResponse.json(
+      {
+        error: "Please enquire on WhatsApp to finalize your booking.",
+        whatsappUrl: siteConfig.contact.whatsappUrl,
+      },
+      { status: 503 },
+    );
+  }
+  const parsed = cartItemSchema.safeParse(
+    await request.json().catch(() => null),
+  );
+  if (!parsed.success) {
     return NextResponse.json({ error: "Invalid cart item." }, { status: 400 });
   }
+  const body = parsed.data;
 
   try {
     // Privileged client: the caller is authenticated above, and the price is
@@ -38,15 +49,27 @@ export async function POST(request: NextRequest) {
 
     const { data, error } = await supabase
       .from(table)
-      .select("id, slug, title, name, image, price, currency, is_active")
+      .select(
+        body.itemType === "adventure"
+          ? "id, slug, title, image, price, currency, is_active"
+          : "id, slug, name, image, price, currency, is_active",
+      )
       .eq("slug", body.itemSlug)
       .eq("is_active", true)
       .single();
 
     const product = data as Product | null;
-    if (error || !product) {
+    if (
+      error ||
+      !product ||
+      !Number.isFinite(Number(product.price)) ||
+      Number(product.price) <= 0
+    ) {
       return NextResponse.json(
-        { error: "This plan is unavailable. Ask the admin to sync it first." },
+        {
+          error:
+            "This plan is unavailable for online booking. Please contact us.",
+        },
         { status: 404 },
       );
     }
@@ -67,12 +90,17 @@ export async function POST(request: NextRequest) {
     );
 
     if (cartError) {
-      return NextResponse.json({ error: cartError.message }, { status: 400 });
+      return NextResponse.json(
+        { error: "Could not update your cart. Please try again." },
+        { status: 400 },
+      );
     }
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(
-      { error: "Cart service is not configured. Add SUPABASE_SERVICE_ROLE_KEY to .env.local." },
+      {
+        error: "Online booking is temporarily unavailable. Please contact us.",
+      },
       { status: 503 },
     );
   }

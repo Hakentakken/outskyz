@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     // Build-time WebP variants and Unsplash's CDN avoid request-time image fees.
     loader: "custom",

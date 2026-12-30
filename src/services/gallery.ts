@@ -1,6 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
-  galleryImages,
   type GalleryImage,
   type DbGalleryImage,
   mapDbGalleryImage,
@@ -9,7 +8,7 @@ import {
 /**
  * Live gallery images: active rows from the DB, mapped to the static
  * `GalleryImage` shape (media type inferred from the src extension).
- * Falls back to the static seed list when the DB is unavailable.
+ * Empty results stay empty; database failures are reported to the caller.
  */
 export async function fetchGalleryImages(
   client: SupabaseClient,
@@ -21,11 +20,10 @@ export async function fetchGalleryImages(
       .eq("is_active", true)
       .order("created_at", { ascending: false });
 
-    if (error || !data || data.length === 0) {
-      return galleryImages;
-    }
+    if (error) throw error;
+    if (!data) return [];
     return (data as DbGalleryImage[]).map(mapDbGalleryImage);
   } catch {
-    return galleryImages;
+    throw new Error("The gallery is temporarily unavailable.");
   }
 }

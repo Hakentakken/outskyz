@@ -24,9 +24,9 @@ export const hero = {
   headingHighlight: "ADVENTURE",
   headingLine2: "NOT THE VACATION",
   description:
-    "We curate unforgettable experiences across the world, from skydiving above mountains to exploring destinations beyond imagination.",
+    "International journeys, adventure experiences and bespoke aerial shows, planned around your next idea.",
   primaryCta: { label: "Explore Experiences", href: "/adventures" },
-  secondaryCta: { label: "Book Now", href: "/contact" },
+  secondaryCta: { label: "Choose a Package", href: "/packages" },
   image: images.adventureHero,
   indicators: [
     { number: "01", label: "Adventure" },
@@ -295,12 +295,36 @@ export const gallery = {
   description:
     "A glimpse into the extraordinary experiences our adventurers have lived.",
   images: [
-    { src: "/resources/gallery/WhatsApp Image 2026-08-19 at 12.14.42 PM.jpeg", alt: "Outskyz skydiving field in Russia", type: "image" },
-    { src: "/resources/gallery/WhatsApp Image 2026-08-19 at 12.14.42 PM (1).jpeg", alt: "Outskyz skydiving day in Russia", type: "image" },
-    { src: "/resources/gallery/WhatsApp Video 2026-08-19 at 12.14.43 PM.mp4", alt: "Outskyz skydiving experience", type: "video" },
-    { src: "/resources/gallery/WhatsApp Video 2026-08-19 at 12.14.44 PM.mp4", alt: "Outskyz adventure moment", type: "video" },
-    { src: "/resources/gallery/WhatsApp Video 2026-08-19 at 12.14.45 PM.mp4", alt: "Outskyz parachuting experience", type: "video" },
-    { src: "/resources/gallery/WhatsApp Video 2026-08-19 at 12.14.44 PM (1).mp4", alt: "Outskyz flight footage", type: "video" },
+    {
+      src: "/resources/gallery/WhatsApp Image 2026-08-19 at 12.14.42 PM.jpeg",
+      alt: "Outskyz skydiving field in Russia",
+      type: "image",
+    },
+    {
+      src: "/resources/gallery/WhatsApp Image 2026-08-19 at 12.14.42 PM (1).jpeg",
+      alt: "Outskyz skydiving day in Russia",
+      type: "image",
+    },
+    {
+      src: "/resources/gallery/WhatsApp Video 2026-08-19 at 12.14.43 PM.mp4",
+      alt: "Outskyz skydiving experience",
+      type: "video",
+    },
+    {
+      src: "/resources/gallery/WhatsApp Video 2026-08-19 at 12.14.44 PM.mp4",
+      alt: "Outskyz adventure moment",
+      type: "video",
+    },
+    {
+      src: "/resources/gallery/WhatsApp Video 2026-08-19 at 12.14.45 PM.mp4",
+      alt: "Outskyz parachuting experience",
+      type: "video",
+    },
+    {
+      src: "/resources/gallery/WhatsApp Video 2026-08-19 at 12.14.44 PM (1).mp4",
+      alt: "Outskyz flight footage",
+      type: "video",
+    },
   ],
   cta: { label: "View Full Gallery", href: "/gallery" },
 } as const;

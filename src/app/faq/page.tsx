@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { ChevronDown } from "lucide-react";
 import { PageHero } from "@/components/sections/PageHero";
 import { Section } from "@/components/sections/Section";
@@ -7,23 +7,21 @@ import { Container } from "@/components/ui/Container";
 import { GoldLine } from "@/components/ui/GoldLine";
 import { siteConfig } from "@/config/site";
 
-export const metadata: Metadata = {
-  title: "FAQ | Outskyz",
-  description:
-    "Frequently asked questions about Outskyz adventures, bookings, safety, and destinations.",
-  alternates: { canonical: "/faq" },
-};
+export const metadata = pageMetadata(
+  "FAQ",
+  "Frequently asked questions about Outskyz adventures, bookings, safety, and destinations.",
+  "/faq",
+);
 
 const faqs = [
   {
     question: "Where is Outskyz based?",
-    answer:
-      `Outskyz is based in ${siteConfig.contact.address}. Our adventures are curated and operated with trusted local partners across the destinations we feature.`,
+    answer: `Outskyz is based in ${siteConfig.contact.address}. Our adventures are curated and operated with trusted local partners across the destinations we feature.`,
   },
   {
     question: "How do I book an adventure?",
     answer:
-      "Head to the Adventures or Packages pages, choose your experience, and add it to your cart. You can also reach out via the Contact page — the form opens your mail client pre-addressed to our team.",
+      "Choose an adventure or package and select Enquire on WhatsApp. Share your dates and group size; our team will confirm availability, the final quote and payment instructions. There is no online checkout, and an enquiry does not confirm a booking.",
   },
   {
     question: "Do I need prior experience for skydiving?",
@@ -43,12 +41,11 @@ const faqs = [
   {
     question: "What is your cancellation policy?",
     answer:
-      "You can find full details on our Cancellation Policy page. In short, cancellations made more than 7 days before your experience are fully refundable; later cancellations may be rescheduled.",
+      "Cancellation terms vary by package and operator. Review the package details and Cancellation Policy page, and ask our team to confirm the applicable terms in writing before payment.",
   },
   {
     question: "How do I contact the Outskyz team?",
-    answer:
-      `Email us at ${siteConfig.contact.email} — we typically reply within 24 hours.`,
+    answer: `Email us at ${siteConfig.contact.email} — we typically reply within 24 hours.`,
   },
 ];
 
@@ -63,10 +60,7 @@ export default function FaqPage() {
       <Section background="default" spacing="small">
         <Container>
           <Breadcrumb
-            items={[
-              { label: "Home", href: "/" },
-              { label: "FAQ" },
-            ]}
+            items={[{ label: "Home", href: "/" }, { label: "FAQ" }]}
           />
         </Container>
       </Section>
@@ -78,16 +72,16 @@ export default function FaqPage() {
               {faqs.map((faq) => (
                 <details
                   key={faq.question}
-                  className="group rounded-md border border-gold/20 bg-coal/50 transition-colors open:border-gold/40"
+                  className="group border-gold/20 bg-coal/50 open:border-gold/40 rounded-md border transition-colors"
                 >
-                  <summary className="flex cursor-pointer items-center justify-between gap-4 px-6 py-5 font-display text-lg text-ivory [&::-webkit-details-marker]:hidden">
+                  <summary className="font-display text-ivory flex cursor-pointer items-center justify-between gap-4 px-6 py-5 text-lg [&::-webkit-details-marker]:hidden">
                     {faq.question}
                     <ChevronDown
-                      className="h-5 w-5 shrink-0 text-gold transition-transform duration-300 group-open:rotate-180"
+                      className="text-gold h-5 w-5 shrink-0 transition-transform duration-300 group-open:rotate-180"
                       aria-hidden="true"
                     />
                   </summary>
-                  <div className="border-t border-gold/15 px-6 py-5 text-sm leading-relaxed text-muted">
+                  <div className="border-gold/15 text-muted border-t px-6 py-5 text-sm leading-relaxed">
                     {faq.answer}
                   </div>
                 </details>
@@ -100,7 +94,7 @@ export default function FaqPage() {
                 Still have questions?{" "}
                 <a
                   href={`mailto:${siteConfig.contact.email}`}
-                  className="text-gold transition-colors hover:text-gold-bright"
+                  className="text-gold hover:text-gold-bright transition-colors"
                 >
                   Email {siteConfig.contact.email}
                 </a>

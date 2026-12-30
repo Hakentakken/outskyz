@@ -43,18 +43,21 @@ export function PageHero({ heading, subtitle, image }: PageHeroProps) {
       />
 
       {/* Film frame: letterbox hairlines drawn in from the centre. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10">
-        <span className="cine-hair-in absolute inset-x-0 bottom-0 h-px origin-center bg-gradient-to-r from-transparent via-gold/45 to-transparent" />
-        <span className="cine-hair-in-late absolute inset-x-0 top-0 h-px origin-center bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10"
+      >
+        <span className="cine-hair-in via-gold/45 absolute inset-x-0 bottom-0 h-px origin-center bg-gradient-to-r from-transparent to-transparent" />
+        <span className="cine-hair-in-late via-gold/20 absolute inset-x-0 top-0 h-px origin-center bg-gradient-to-r from-transparent to-transparent" />
       </div>
 
       {/* Content */}
       <div className="relative z-10 mx-auto max-w-3xl px-6 py-24 text-center">
-        <h1 className="enter-rise font-display text-4xl text-ivory drop-shadow-[0_16px_50px_rgba(2,10,20,0.6)] sm:text-5xl lg:text-6xl">
+        <h1 className="font-display text-ivory text-4xl drop-shadow-[0_16px_50px_rgba(2,10,20,0.6)] sm:text-5xl lg:text-6xl">
           {heading}
         </h1>
         {subtitle ? (
-          <p className="enter-rise enter-delay-2 mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ivory/70">
+          <p className="text-ivory/70 mx-auto mt-6 max-w-xl text-lg leading-relaxed">
             {subtitle}
           </p>
         ) : null}

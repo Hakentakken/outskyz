@@ -5,19 +5,19 @@ import { Container } from "@/components/ui/Container";
 
 const stops = [
   {
-    name: "Russia",
-    detail: "Chase the open sky",
-    href: "/destinations/russia",
+    name: "International travel",
+    detail: "Explore destinations and planned journeys",
+    href: "/packages",
   },
   {
-    name: "Thailand",
-    detail: "Follow the coastline",
-    href: "/destinations/thailand",
+    name: "Adventure experiences",
+    detail: "Find your next sky, land or water adventure",
+    href: "/adventures",
   },
   {
-    name: "India",
-    detail: "Find a new perspective",
-    href: "/destinations/india",
+    name: "Aerial shows",
+    detail: "Plan a drone show or flying LED display",
+    href: "/services",
   },
 ];
 
@@ -32,7 +32,7 @@ export function JourneyIntro() {
           <Reveal>
             <p className="travel-eyebrow">Your next chapter</p>
             <h2 className="font-display text-ivory mt-3 text-3xl">
-              Where will you go?
+              Choose your experience
             </h2>
             <p className="text-muted mt-3 flex items-center gap-3 text-xs">
               Leave the everyday behind{" "}
@@ -40,7 +40,7 @@ export function JourneyIntro() {
             </p>
           </Reveal>
           <nav
-            aria-label="Explore destinations"
+            aria-label="Choose your experience"
             className="journey-stops grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6"
           >
             {stops.map((stop, index) => (
