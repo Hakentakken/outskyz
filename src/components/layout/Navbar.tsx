@@ -330,6 +330,8 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
                 <div className="flex items-center">
                   <Link
                     href={item.href}
+                    eager={!isCurrent}
+                    onClick={closeAll}
                     aria-current={isCurrent ? "page" : undefined}
                     className={cn(trigger, "pr-1.5")}
                   >
@@ -390,7 +392,12 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
                   />
                 </button>
               ) : (
-                <Link href={item.href} className={trigger}>
+                <Link
+                  href={item.href}
+                  eager={!isCurrent}
+                  onClick={closeAll}
+                  className={trigger}
+                >
                   {item.label}
                 </Link>
               )}
@@ -429,6 +436,7 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
                                 >
                                   <Link
                                     href={link.href}
+                                    eager={isOpen}
                                     onClick={closeAll}
                                     className="group/link text-ivory/70 hover:text-gold flex items-center justify-between gap-3 py-2 text-sm transition-colors duration-200"
                                   >
@@ -476,6 +484,7 @@ export function Navbar({ scrolled = false, onOpenChange }: NavbarProps) {
                     {item.footnote ? (
                       <Link
                         href={item.footnote.href}
+                        eager={isOpen}
                         onClick={closeAll}
                         className="border-gold/15 bg-gold/[0.05] text-gold hover:bg-gold/10 flex items-center justify-between border-t px-8 py-4 text-[0.7rem] font-semibold tracking-[0.25em] uppercase transition-colors duration-300"
                       >

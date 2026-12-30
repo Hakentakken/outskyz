@@ -5,11 +5,14 @@ import { useState, type ComponentProps } from "react";
 
 type Props = Omit<ComponentProps<typeof Link>, "href" | "prefetch"> & {
   href: string;
+  /** Warm visible navigation before a visitor selects it. */
+  eager?: boolean;
 };
 
 /** Hidden menus must not prefetch the whole catalogue. Warm a chosen route. */
 export function NavigationLink({
   href,
+  eager = false,
   onPointerEnter,
   onFocus,
   onTouchStart,
@@ -22,7 +25,7 @@ export function NavigationLink({
     <Link
       {...props}
       href={href}
-      prefetch={warmedHref === href}
+      prefetch={eager || warmedHref === href}
       onPointerEnter={(event) => {
         warm();
         onPointerEnter?.(event);

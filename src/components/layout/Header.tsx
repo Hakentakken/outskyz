@@ -93,6 +93,7 @@ export function Header() {
           {/* Logo */}
           <Link
             href="/"
+            eager={pathname !== "/"}
             aria-label={`${siteConfig.name} — home`}
             className="group flex shrink-0 items-center gap-3"
           >
@@ -116,6 +117,7 @@ export function Header() {
           <div className="flex items-center gap-2 sm:gap-4">
             <Link
               href={siteConfig.cta.href}
+              eager={pathname !== siteConfig.cta.href}
               className="bg-gold hover:bg-gold-bright hidden items-center justify-center rounded-sm px-6 py-2.5 text-xs font-semibold tracking-widest text-black uppercase transition-all duration-300 hover:shadow-[0_0_25px_rgba(212,175,55,0.4)] md:inline-flex"
             >
               {siteConfig.cta.label}
@@ -124,6 +126,7 @@ export function Header() {
             {/* Package selection */}
             <Link
               href="/packages"
+              eager={pathname !== "/packages"}
               aria-label="Choose a package"
               className="border-gold/40 text-gold hover:bg-gold/10 relative flex min-h-11 items-center justify-center rounded-sm border px-3 transition-all duration-300 hover:shadow-[0_0_16px_rgba(212,175,55,0.25)] md:hidden"
             >

@@ -121,6 +121,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
   }, [isOpen, isRendered, onClose]);
 
   const handleLinkClick = useCallback(() => {
+    setIsRendered(false);
     onClose();
   }, [onClose]);
 
@@ -168,6 +169,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             >
               <Link
                 href={item.href}
+                eager={isOpen}
                 onClick={handleLinkClick}
                 className={cn(
                   "group font-display text-ivory flex items-center gap-3 text-2xl transition-colors duration-300",
@@ -182,6 +184,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                   <li>
                     <Link
                       href="/services/drone-show"
+                      eager={isOpen}
                       onClick={handleLinkClick}
                       className="text-ivory/60 hover:text-gold focus-visible:outline-gold inline-flex min-h-11 items-center text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
@@ -191,6 +194,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                   <li>
                     <Link
                       href="/services/flying-led-display"
+                      eager={isOpen}
                       onClick={handleLinkClick}
                       className="text-ivory/60 hover:text-gold focus-visible:outline-gold inline-flex min-h-11 items-center text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
@@ -208,6 +212,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
         <div className="flex flex-col gap-3">
           <Link
             href="/packages"
+            eager={isOpen}
             onClick={handleLinkClick}
             className="border-gold/30 bg-void/50 text-ivory hover:bg-gold/10 hover:text-gold flex items-center justify-between rounded-sm border px-4 py-3 text-lg transition-colors"
           >

@@ -48,20 +48,20 @@ export function AerialServiceDetail({ service }: AerialServiceDetailProps) {
           </Link>
 
           <div className="max-w-6xl">
-            <p className="enter-fade mb-6 flex items-center gap-3.5 text-xs font-semibold uppercase tracking-[0.32em] text-[#7ce2ff]">
+            <p className="mb-6 flex items-center gap-3.5 text-xs font-semibold uppercase tracking-[0.32em] text-[#7ce2ff]">
               <span aria-hidden="true" className="h-px w-10 bg-[#7ce2ff]" />
               {service.eyebrow}
             </p>
 
-            <h1 className="enter-rise font-display text-[clamp(3.6rem,11vw,9.2rem)] font-medium leading-[0.94] tracking-[-0.03em] text-[#f4f9ff]">
+            <h1 className="font-display text-[clamp(3.6rem,11vw,9.2rem)] font-medium leading-[0.94] tracking-[-0.03em] text-[#f4f9ff]">
               {service.title}
             </h1>
 
-            <p className="enter-rise mt-8 max-w-2xl text-lg leading-relaxed text-white/80 sm:text-xl lg:text-2xl lg:leading-9">
+            <p className="mt-8 max-w-2xl text-lg leading-relaxed text-white/80 sm:text-xl lg:text-2xl lg:leading-9">
               {service.summary}
             </p>
 
-            <div className="enter-rise mt-10 flex flex-wrap items-center gap-4">
+            <div className="mt-10 flex flex-wrap items-center gap-4">
               <Link
                 href={`/contact?interest=${service.slug}`}
                 className="inline-flex min-h-14 items-center justify-center gap-3 bg-[#f4f9ff] px-8 text-xs font-bold uppercase tracking-[0.2em] text-[#020813] transition-colors duration-300 hover:bg-[#7ce2ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7ce2ff]"

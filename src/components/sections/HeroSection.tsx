@@ -17,7 +17,7 @@ export function HeroSection() {
       />
 
       <div className="travel-hero-copy relative z-10 mx-auto w-full max-w-7xl px-6 pt-36 pb-48 sm:px-8 lg:px-12 lg:pt-40 lg:pb-44">
-        <p className="enter-rise text-gold flex items-center gap-3 text-[0.65rem] font-semibold tracking-[0.3em] uppercase sm:text-xs">
+        <p className="text-gold flex items-center gap-3 text-[0.65rem] font-semibold tracking-[0.3em] uppercase sm:text-xs">
           <span aria-hidden="true" className="bg-gold h-px w-9" />
           {hero.eyebrow}
         </p>
@@ -31,10 +31,10 @@ export function HeroSection() {
           </span>
         </h1>
 
-        <p className="enter-rise enter-delay-3 text-ivory/80 mt-7 max-w-md text-sm leading-relaxed sm:text-base">
+        <p className="text-ivory/80 mt-7 max-w-md text-sm leading-relaxed sm:text-base">
           {hero.description}
         </p>
-        <div className="enter-rise enter-delay-4 mt-9 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6">
+        <div className="mt-9 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6">
           <Link href={hero.primaryCta.href} className="travel-primary group">
             {hero.primaryCta.label}
             <ArrowUpRight
